@@ -3,241 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>三方游戏分类盈亏原型</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>PRD：财务数据 · 三方游戏分类盈亏</title>
 <style>
-/* Layout: 仿后台「财务数据」主要指标区 6 列卡片网格；三方游戏盈亏卡片内列出分类，点分类弹出游戏列表 */
-:root{
-  --bg:#f2f4f7; --surface:#ffffff; --fg:#2b3340; --muted:#7a8494; --line:#e3e7ed;
-  --accent:#2f8ff0; --accent-weak:#e8f2fe; --value:#1f7ae0; --neg:#d9161f; --red-card:#d9161f; --red-fg:#ffffff;
-  --head:#f7f9fb; --shadow:0 10px 40px rgba(20,30,50,.25); --mask:rgba(15,20,30,.45); --mark:#ffe58f; --mark-fg:#000;
-  --font:"PingFang SC","Microsoft YaHei",Inter,system-ui,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14181e; --surface:#1d232b; --fg:#e3e8ef; --muted:#97a1b0; --line:#2e3640;
-  --accent:#4a9ff5; --accent-weak:#1f3550; --value:#6db3ff; --neg:#ff6b6b; --red-card:#b3141b; --red-fg:#ffffff;
-  --head:#232a33; --shadow:0 10px 40px rgba(0,0,0,.6); --mask:rgba(0,0,0,.6); --mark:#8a6d00; --mark-fg:#fff; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#14181e; --surface:#1d232b; --fg:#e3e8ef; --muted:#97a1b0; --line:#2e3640;
-  --accent:#4a9ff5; --accent-weak:#1f3550; --value:#6db3ff; --neg:#ff6b6b; --red-card:#b3141b; --red-fg:#ffffff;
-  --head:#232a33; --shadow:0 10px 40px rgba(0,0,0,.6); --mask:rgba(0,0,0,.6); --mark:#8a6d00; --mark-fg:#fff; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
-.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.note{background:var(--accent-weak);color:var(--fg);padding:10px 14px;border-radius:4px;line-height:1.6}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.panel-head h2{font-size:15px;font-weight:600;margin:0}
-.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:3px;height:30px;padding:0 8px}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.btn{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:3px;height:30px;padding:0 14px;cursor:pointer}
-.btn.sm{height:24px;padding:0 10px;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
-@media (max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card{border:1px solid var(--line);border-radius:3px;padding:14px 16px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:var(--surface)}
-.card .t{color:var(--fg);display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
-.card .v{color:var(--value);font-variant-numeric:tabular-nums}
-.card.red{background:var(--red-card);border-color:var(--red-card)} .card.red .t,.card.red .v{color:var(--red-fg);font-weight:600}
-.card.new{border:2px dashed var(--accent)}
-.catcard{font:inherit;line-height:inherit;margin:0;height:100%;text-align:left;cursor:pointer;color:var(--fg);width:100%}
-.catcard .go{color:var(--muted);font-size:16px;line-height:1}
-.cats{display:flex;flex-direction:column;border-top:1px solid var(--line);margin:0 -6px}
-.cat{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 6px;border-radius:3px;cursor:pointer;font-variant-numeric:tabular-nums}
-.cat:hover{background:var(--accent-weak)}
-.cat:focus-visible{outline:2px solid var(--accent)}
-.cat .n{color:var(--fg)} .cat .n::after{content:" ›";color:var(--muted)}
-.cat .p{color:var(--value)}
-.neg{color:var(--neg)!important}
-[hidden]{display:none!important}
-/* modal */
-.mask{position:fixed;inset:0;background:var(--mask);display:flex;align-items:center;justify-content:center;z-index:20;
-  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.modal{background:var(--surface);width:min(980px,100%);max-height:100%;border-radius:4px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
-.m-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);gap:12px}
-.m-head h3{margin:0;font-size:15px;font-weight:600}
-.m-head small{color:var(--muted);font-weight:400;margin-left:8px}
-.x{background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;line-height:1}
-.m-body{padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer;white-space:nowrap}
-.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-.search{position:relative;flex:1 1 220px;min-width:0;display:flex}
-.search input{width:100%;padding-right:26px}
-.search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
-table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
-th{background:var(--head);font-weight:500;color:var(--muted);cursor:pointer;user-select:none}
-th[data-k="name"],th[data-k="vendor"]{cursor:default}
-th .ar{font-size:10px;margin-left:3px;color:var(--accent)}
-tr.sum td{font-weight:600;background:var(--head);border-bottom:0}
-mark{background:var(--mark);color:var(--mark-fg);padding:0}
-.empty{text-align:center!important;color:var(--muted);padding:28px}
-.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted)}
-.pager .pg{min-width:28px;height:28px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:3px;cursor:pointer;font:inherit}
-.pager .pg.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.pager .pg:disabled{opacity:.4;cursor:not-allowed}
-.pager input{width:48px;height:28px;text-align:center}
-@media (prefers-reduced-motion:no-preference){.modal{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.6}}}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#2b3340;background:#fff;max-width:860px;margin:0 auto;padding:32px 20px;line-height:1.7;font-size:14px}
+  h1{font-size:22px;margin:0 0 4px}
+  .meta{color:#7a8494;font-size:13px;margin-bottom:20px}
+  h2{font-size:17px;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid #e3e7ed}
+  ul{padding-left:20px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;margin:10px 0}
+  th,td{border:1px solid #e3e7ed;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f7f9fb;font-weight:600;width:110px}
+  a{color:#1f7ae0}
 </style>
+</head>
+<body>
+<h1>PRD：财务数据 · 三方游戏分类盈亏</h1>
+<div class="meta">2026-12-01 · Johnny</div>
 
-<div class="wrap">
-  <div class="note">原型演示（示例数据，非真实数据）：「三方游戏盈亏」后面是新增的分类盈亏卡片，每个分类一张，样式与「三方游戏盈亏」一致。点分类卡片上的「查看明细」，弹窗显示该分类下的具体游戏列表，可切换分类、按厂商下拉筛选、模糊搜索游戏名称（试试 <b>gold</b>）、点列头排序、设置每页条数。</div>
+<p>在财务数据页按游戏分类展示三方游戏盈亏，并可查看每个分类下各游戏的盈亏。原型：<a href="https://claude.ai/artifact/P7bh53LRt7odksydEDL58F">三方游戏分类盈亏原型</a>（示例数据）。</p>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2>主要指标（北京时间）</h2>
-      <div class="ctrl"><input type="date" id="pageDate" value="2026-12-01" aria-label="统计日期"><button class="btn" id="pageSearch">搜索</button></div>
-    </div>
-    <div class="grid" id="cats">
-      <div class="card"><div class="t">总存款</div><div class="v">9,100</div></div>
-      <div class="card"><div class="t">总取款</div><div class="v">600</div></div>
-      <div class="card"><div class="t">总金额</div><div class="v">12,003</div></div>
-      <div class="card"><div class="t">总有效投注</div><div class="v">12,003</div></div>
-      <div class="card"><div class="t">总派彩</div><div class="v">9,180</div></div>
-      <div class="card"><div class="t">总毛利</div><div class="v">2,823</div></div>
-      <div class="card"><div class="t">活动总额</div><div class="v">1,951.57</div></div>
-      <div class="card"><div class="t">总盈亏</div><div class="v">871.43</div></div>
-      <div class="card"><div class="t">体育投注</div><div class="v">0</div></div>
-      <div class="card"><div class="t">三方游戏投注</div><div class="v">12,003</div></div>
-      <div class="card"><div class="t">体育盈亏</div><div class="v">0</div></div>
-      <div class="card"><div class="t">三方游戏盈亏</div><div class="v" id="cardVal">2,823</div></div>
-      <div class="card"><div class="t">资金余额(GCASH)</div><div class="v">—</div></div>
-      <div class="card red"><div class="t">资金余额(MannyPay)</div><div class="v">51,444</div></div>
-      <div class="card"><div class="t">资金余额(PayMongo)</div><div class="v">—</div></div>
-      <div class="card red"><div class="t">手工余额(UnionBank)<button class="btn sm" tabindex="-1">调整余额</button></div><div class="v">16,700</div></div>
-      <div class="card"><div class="t">手工余额(GCash)<button class="btn sm" tabindex="-1">调整余额</button></div><div class="v">167,999,900</div></div>
-    </div>
-  </section>
-</div>
+<h2>1. 入口卡片</h2>
+<ul>
+  <li><b>位置</b>：平台概况 → 财务数据 → 主要指标，紧跟「三方游戏盈亏」之后，新增 6 张卡片：Slot盈亏、Casino盈亏、Arcade盈亏、Poker盈亏、Fishing盈亏、Bingo盈亏。</li>
+  <li><b>样式</b>：与现有卡片完全一致（大小、字体、颜色）；右上角「查看明细」按钮，样式同「调整余额」。</li>
+  <li><b>数值</b>：该分类盈亏，右侧显示「占比 xx.xx%」（= 分类盈亏 ÷ 三方游戏盈亏，保留 2 位小数）；负数红色；三方游戏盈亏为 0 时占比显示「—」；日期跟随主要指标的日期。</li>
+</ul>
 
-<div class="mask" id="mask" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <div class="m-head">
-      <h3 id="mTitle"><span id="mCat"></span> 游戏列表（北京时间）<small id="mRange"></small></h3>
-      <button class="x" id="closeBtn" aria-label="关闭">×</button>
-    </div>
-    <div class="m-body">
-      <div class="tabs" id="tabs" role="tablist"></div>
-      <div class="ctrl">
-        <select id="vendor" aria-label="厂商"></select>
-        <div class="search"><input id="kw" placeholder="搜索游戏名称" autocomplete="off" aria-label="搜索游戏名称"><button class="clr" id="clr" hidden aria-label="清空">×</button></div>
-        <button class="btn" id="go">搜索</button>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr>
-            <th data-k="name">游戏名称</th><th data-k="vendor">厂商</th><th data-k="users">投注人数</th><th data-k="count">注单数</th>
-            <th data-k="bet">有效投注 (PHP)</th><th data-k="payout">派彩 (PHP)</th><th data-k="pnl">盈亏 (PHP)</th>
-          </tr></thead>
-          <tbody id="tb"></tbody>
-        </table>
-      </div>
-      <div class="pager" id="pager"></div>
-    </div>
-  </div>
-</div>
+<h2>2. 明细弹窗</h2>
+<p>点「查看明细」打开，标题为「{分类}（中文名）游戏列表」+ 当前日期。</p>
+<table>
+  <tr><th>分类切换</th><td>顶部页签切换 6 个分类，默认选中点进来的分类</td></tr>
+  <tr><th>厂商筛选</th><td>下拉，默认「全部厂商」，选项为当前分类下的厂商</td></tr>
+  <tr><th>游戏搜索</th><td>按游戏名称模糊搜索，不区分大小写，可与厂商筛选叠加</td></tr>
+  <tr><th>列表</th><td>游戏名称、厂商、投注人数、注单数、有效投注、派彩、盈亏；默认按盈亏降序，数值列可排序</td></tr>
+  <tr><th>合计行</th><td>表格底部，合计全部筛选结果（不只当前页）</td></tr>
+  <tr><th>分页</th><td>每页 10 / 20 / 50 / 100 条，默认 10；支持翻页、跳页</td></tr>
+  <tr><th>关闭</th><td>×、点遮罩、ESC</td></tr>
+</table>
+<p>切换分类、改筛选或改每页条数后回到第 1 页。</p>
 
-<script>
-const CATS=[
-  {name:"Slot",cn:"老虎机",bet:6200,payout:4800,n:46,vendors:["JILI","PG","JDB","FC"],
-   a:["Golden","Lucky","Dragon","Fortune","Mega","Royal","Wild","Super","Crazy","Magic","Jungle","Neon"],b:["Ace","Gems","Tiger","Empire","Riches","Party","Treasure","Bounty","Pharaoh","Panda"]},
-  {name:"Casino",cn:"真人",bet:3100,payout:2350,n:14,vendors:["EVO","SEXY","DG"],
-   a:["Speed","Classic","Lightning","VIP","Squeeze"],b:["Baccarat","Roulette","Sic Bo","Dragon Tiger","Blackjack"]},
-  {name:"Arcade",cn:"街机",bet:900,payout:1030,n:12,vendors:["JILI","KM","SPRIBE"],
-   a:["Sky","Rocket","Mini","Turbo"],b:["Crash","Plinko","Mines","Dice","Keno"]},
-  {name:"Poker",cn:"棋牌",bet:800,payout:350,n:9,vendors:["KM","JILI"],
-   a:["Tongits","Pusoy","Rummy","Teen Patti","Pai Gow","Texas"],b:["Go","Classic","Hold'em"]},
-  {name:"Fishing",cn:"捕鱼",bet:653,payout:450,n:8,vendors:["JILI","FC","JDB"],
-   a:["Ocean","Royal","Mega","Happy","Boom"],b:["Fishing","Hunter","Legend","King"]},
-  {name:"Bingo",cn:"宾果",bet:350,payout:200,n:5,vendors:["JILI","KM"],
-   a:["Pinoy","Lucky","Fiesta","Super","Go"],b:["Bingo","Bingo 75","Bingo 90"]},
-];
-// 确定性伪随机，保证每次刷新数据一致
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-function split(total,w){const s=w.reduce((a,b)=>a+b,0);const out=w.map(x=>Math.round(total*x/s));out[out.length-1]+=total-out.reduce((a,b)=>a+b,0);return out}
-CATS.forEach(c=>{
-  c.pnl=c.bet-c.payout;
-  const names=new Set();while(names.size<c.n){names.add(c.a[Math.floor(rnd()*c.a.length)]+" "+c.b[Math.floor(rnd()*c.b.length)])}
-  const wb=Array.from({length:c.n},()=>Math.pow(rnd(),2)+.05);
-  const bets=split(c.bet,wb);
-  const pays=split(c.payout,wb.map(x=>x*(.4+rnd()*1.2)));
-  c.games=[...names].map((name,i)=>({name,vendor:c.vendors[Math.floor(rnd()*c.vendors.length)],
-    users:Math.max(1,Math.round(bets[i]/120)),count:Math.max(1,Math.round(bets[i]/18)),bet:bets[i],payout:pays[i],pnl:bets[i]-pays[i]}));
-});
-const TOTAL_PNL=CATS.reduce((s,c)=>s+c.pnl,0);
+<h2>3. 数据口径</h2>
+<ul>
+  <li>统计时间：北京时间当日 00:00:00–23:59:59，与页面现有指标一致。</li>
+  <li>盈亏 = 有效投注 − 派彩（平台视角，正数为平台赢）。</li>
+  <li>对账：各游戏之和 = 分类卡片数值；6 个分类之和 = 「三方游戏盈亏」。</li>
+</ul>
 
-const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let st={cat:0,vendor:"",kw:"",page:1,size:10,sort:"pnl",dir:-1},lastBtn=null;
-try{const s=+localStorage.getItem("catPnlPageSize");if([10,20,50,100].includes(s))st.size=s}catch(e){}
-
-function renderCard(){
-  $("cardVal").textContent=TOTAL_PNL.toLocaleString("en-US");
-  $("cats").querySelectorAll(".catitem").forEach(el=>el.remove());
-  $("cardVal").parentElement.insertAdjacentHTML("afterend",CATS.map((c,i)=>`<div class="card catitem"><div class="t">${c.name}盈亏<button class="btn sm catbtn" data-i="${i}" aria-label="查看 ${c.name} 游戏明细">查看明细</button></div><div class="v ${c.pnl<0?"neg":""}">${c.pnl.toLocaleString("en-US")}</div></div>`).join(""));
-}
-function rows(){
-  const k=st.kw.trim().toLowerCase();
-  const src=CATS[st.cat].games;
-  const list=src.filter(g=>(!st.vendor||g.vendor===st.vendor)&&(!k||g.name.toLowerCase().includes(k)));
-  list.sort((a,b)=>(a[st.sort]-b[st.sort])*st.dir);
-  return list;
-}
-function hl(text){const k=st.kw.trim();if(!k)return esc(text);
-  const i=text.toLowerCase().indexOf(k.toLowerCase());if(i<0)return esc(text);
-  return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+k.length))+"</mark>"+esc(text.slice(i+k.length));}
-function render(){
-  const c=CATS[st.cat];
-  $("mCat").textContent=`${c.name}（${c.cn}）`;
-  const vs=[...new Set(c.games.map(g=>g.vendor))].sort();
-  $("vendor").innerHTML=`<option value="">全部厂商</option>`+vs.map(v=>`<option value="${v}" ${v===st.vendor?"selected":""}>${v}</option>`).join("");
-  $("tabs").innerHTML=CATS.map((x,i)=>`<button class="tab ${i===st.cat?"on":""}" role="tab" aria-selected="${i===st.cat}" data-i="${i}">${x.name}</button>`).join("");
-  const list=rows(),total=list.length,pages=Math.max(1,Math.ceil(total/st.size));
-  if(st.page>pages)st.page=pages;
-  const slice=list.slice((st.page-1)*st.size,st.page*st.size);
-  if(!total){$("tb").innerHTML=`<tr><td class="empty" colspan="7">暂无数据</td></tr>`}
-  else{
-    const sum=list.reduce((s,r)=>({users:s.users+r.users,count:s.count+r.count,bet:s.bet+r.bet,payout:s.payout+r.payout,pnl:s.pnl+r.pnl}),{users:0,count:0,bet:0,payout:0,pnl:0});
-    $("tb").innerHTML=slice.map(r=>`<tr><td>${hl(r.name)}</td><td>${esc(r.vendor)}</td><td>${r.users}</td><td>${r.count}</td><td>${fmt(r.bet)}</td><td>${fmt(r.payout)}</td><td class="${r.pnl<0?"neg":""}">${fmt(r.pnl)}</td></tr>`).join("")
-     +`<tr class="sum"><td>合计（${total} 个游戏）</td><td></td><td>${sum.users}</td><td>${sum.count}</td><td>${fmt(sum.bet)}</td><td>${fmt(sum.payout)}</td><td class="${sum.pnl<0?"neg":""}">${fmt(sum.pnl)}</td></tr>`;
-  }
-  document.querySelectorAll("th").forEach(th=>{th.querySelector(".ar")?.remove();
-    if(th.dataset.k===st.sort)th.insertAdjacentHTML("beforeend",`<span class="ar">${st.dir<0?"▼":"▲"}</span>`)});
-  let nums="";const win=[];for(let p=1;p<=pages;p++){if(p===1||p===pages||Math.abs(p-st.page)<=2)win.push(p)}
-  win.forEach((p,i)=>{if(i&&p-win[i-1]>1)nums+="<span>…</span>";nums+=`<button class="pg ${p===st.page?"on":""}" data-p="${p}">${p}</button>`});
-  $("pager").innerHTML=`<span>共 ${total} 条</span>
-    <select id="size" aria-label="每页条数">${[10,20,50,100].map(n=>`<option value="${n}" ${n===st.size?"selected":""}>${n}条/页</option>`).join("")}</select>
-    <button class="pg" data-p="${st.page-1}" ${st.page<=1?"disabled":""} aria-label="上一页">‹</button>${nums}
-    <button class="pg" data-p="${st.page+1}" ${st.page>=pages?"disabled":""} aria-label="下一页">›</button>
-    <span>前往</span><input id="jump" type="number" min="1" max="${pages}" value="${st.page}" aria-label="跳转页码"><span>页</span>`;
-}
-$("pager").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b&&!b.disabled){st.page=+b.dataset.p;render()}});
-$("pager").addEventListener("change",e=>{
-  if(e.target.id==="size"){st.size=+e.target.value;st.page=1;try{localStorage.setItem("catPnlPageSize",st.size)}catch(_){}render()}
-  if(e.target.id==="jump"){const n=Math.round(+e.target.value);if(n>=1){st.page=n;render()}}
-});
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){st.cat=+b.dataset.i;st.vendor="";st.kw="";$("kw").value="";$("clr").hidden=true;st.page=1;render()}});
-document.querySelector("thead").addEventListener("click",e=>{const th=e.target.closest("th");if(!th||th.dataset.k==="name"||th.dataset.k==="vendor")return;
-  const k=th.dataset.k;st.dir=st.sort===k?-st.dir:-1;st.sort=k;st.page=1;render()});
-let t;$("kw").addEventListener("input",()=>{$("clr").hidden=!$("kw").value;clearTimeout(t);t=setTimeout(()=>{st.kw=$("kw").value;st.page=1;render()},300)});
-$("kw").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(t);st.kw=$("kw").value;st.page=1;render()}});
-$("go").onclick=()=>{clearTimeout(t);st.kw=$("kw").value;st.page=1;updRange();render()};
-$("clr").onclick=()=>{$("kw").value="";$("clr").hidden=true;st.kw="";st.page=1;render();$("kw").focus()};
-function updRange(){$("mRange").textContent=$("pageDate").value}
-$("vendor").onchange=()=>{st.vendor=$("vendor").value;st.page=1;render()};
-function open(i,btn){lastBtn=btn;st.cat=i;st.vendor="";st.kw="";st.page=1;$("kw").value="";$("clr").hidden=true;
-  updRange();$("mask").hidden=false;render();$("kw").focus()}
-function close(){$("mask").hidden=true;lastBtn?.focus()}
-$("cats").addEventListener("click",e=>{const b=e.target.closest(".catbtn");if(b)open(+b.dataset.i,b)});
-$("closeBtn").onclick=close;$("mask").onclick=e=>{if(e.target.id==="mask")close()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mask").hidden)close()});
-$("pageSearch").onclick=renderCard;
-renderCard();
-</script>
-
+<h2>4. 待确认</h2>
+<ul>
+  <li>分类取自游戏管理里的哪个字段？</li>
+  <li>未归类的游戏是否需要单独一张「其他」卡片？</li>
+  <li>弹窗是否需要「导出」？</li>
+</ul>
+</body>
 </html>
