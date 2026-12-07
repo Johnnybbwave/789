@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>充值异常单 - 可点击原型</title>
+<style>
+:root{--accent:#1a7f72}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#26343a;font:14px/1.5 'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{font:inherit}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+.top{background:#17606a;color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 28px}
+.layout{display:flex;flex-wrap:wrap;align-items:flex-start}
+.side{flex:0 0 200px;background:#fff;border-right:1px solid #e3e8ea;min-height:calc(100vh - 48px)}
+.side div{padding:12px 28px;color:#51626a}
+.side .h{font-weight:600;color:#26343a;padding:16px 20px;border-bottom:1px solid #e3e8ea}
+.side .on{background:var(--accent);color:#fff;font-weight:600}
+.main{flex:999 1 560px;min-width:0;padding:16px 24px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #dfe5e7;margin-bottom:16px}
+.tabs div{padding:10px 0;color:#51626a}
+.tabs .on{color:var(--accent);font-weight:600;border-bottom:2px solid var(--accent)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.in{width:190px;height:40px;padding:0 12px;border:1px solid #cdd6d9;border-radius:4px;background:#fff}
+.btn{height:40px;padding:0 18px;border:0;border-radius:4px;background:var(--accent);color:#fff}
+.btn.o{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn.g{background:#fff;color:#26343a;border:1px solid #cdd6d9}
+.btn.d{background:#b3261e}
+.chip{padding:8px 14px;border-radius:20px;border:1px solid #dde4e6;background:#eef2f3}
+.tbox{overflow-x:auto;background:#fff;border:1px solid #e3e8ea;border-radius:6px}
+.grid{display:grid;grid-template-columns:44px 1.3fr 1.2fr 1fr .8fr .8fr 1.2fr 1fr .9fr 1.3fr 1.3fr .8fr 1.1fr;align-items:center;min-width:1320px}
+.grid>div{padding:12px 8px}
+.grid.h{background:#f6f8f9;font-weight:600;color:#51626a;border-bottom:1px solid #e3e8ea}
+.grid.r{border-bottom:1px solid #edf0f1}
+.grid.c{background:#fafcfc}
+.tag{padding:3px 10px;border-radius:12px;font-size:13px}
+.exp{width:28px;height:28px;border:1px solid #cdd6d9;border-radius:4px;background:#fff}
+.mask{position:fixed;inset:0;background:rgba(20,30,34,.5);display:flex;justify-content:center;align-items:flex-start;padding-top:60px;z-index:10;overflow:auto}
+.mask.m2{background:rgba(20,30,34,.55);padding-top:160px;z-index:20}
+.dlg{background:#fff;border-radius:8px;padding:24px;width:620px;max-width:94%}
+.dlg h3{margin:0 0 14px;font-size:18px}
+.info{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;background:#f6f8f9;padding:14px;border-radius:6px;margin-bottom:16px}
+.info span{color:#6b7a80}
+.fld{width:100%;height:40px;padding:0 12px;border:1px solid #cdd6d9;border-radius:4px}
+label.l{display:block;margin:12px 0 6px}
+.acts{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.mini{border:1px solid #e3e8ea;border-radius:6px;overflow:auto;margin-top:16px}
+.mini .g5{display:grid;grid-template-columns:1.4fr 1fr .8fr .9fr 1.6fr;min-width:520px}
+.mini .g5>div{padding:8px 10px;border-top:1px solid #edf0f1}
+.mini .g5.h>div{background:#f6f8f9;font-weight:600;color:#51626a;border-top:0}
+.g8{display:grid;grid-template-columns:1.2fr .8fr 1fr .8fr 1fr 1.3fr 1.3fr .7fr;min-width:760px}
+.g8>div{padding:8px 10px;border-top:1px solid #edf0f1}
+.g8.h>div{background:#f6f8f9;font-weight:600;color:#51626a;border-top:0}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#26343a;color:#fff;padding:12px 22px;border-radius:6px;z-index:30;display:none}
+</style>
+</head>
+<body>
+<div class="top"><span>在线人数: 17</span><span>当日注册: 507</span><span>当日充值成功: 1507</span><span>充值: 0</span><span>提款: 0</span><span>风控审核: 0</span></div>
+<div class="layout">
+<div class="side"><div class="h">财务管理</div><div>财务总览</div><div>余额对账</div><div class="on">充值记录</div><div>大额充值审核</div><div>提款记录</div><div>资金明细</div></div>
+<div class="main">
+<div style="color:#6b7a80;margin-bottom:12px">位置 &gt; 财务管理 &gt; 充值记录</div>
+<div class="tabs"><div>充值记录</div><div class="on">充值异常单</div></div>
+<div id="p1">
+<div class="row">
+<input class="in" placeholder="原订单号"><input class="in" placeholder="补单单号"><input class="in" placeholder="三方订单号"><input class="in" placeholder="用户账号">
+<select class="in"><option>支付渠道</option><option>GCash</option><option>Maya</option></select>
+<select class="in"><option>订单状态</option><option>待处理</option><option>处理成功</option><option>已驳回</option></select>
+<select class="in"><option>异常原因</option><option>三方延迟回调成功</option><option>其它</option></select><input class="in" placeholder="最近处理人">
+<select class="in"><option>录入时间</option><option>处理时间</option></select>
+</div>
+<div class="row">
+<div class="in" style="width:auto;display:flex;align-items:center">2026-12-04 00:00:00 &nbsp;~&nbsp; 2026-12-04 23:59:59</div>
+<select class="in" style="width:110px"><option>今日</option><option>昨日</option><option>本周</option><option>本月</option><option>上月</option></select>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hide" onchange="S.hide=this.checked;render()">隐藏已成功</label>
+<button class="btn">搜索</button><button class="btn g" onclick="S.hide=false;S.open={};document.getElementById('hide').checked=false;render()">重置</button>
+</div>
+<div class="row">
+<button class="btn" onclick="openImport()">异常单导入</button>
+<span class="chip">总数 <b id="s-total"></b></span>
+<span class="chip" style="background:#fff6e5;border-color:#f2dfb5">补单成功金额总计 <b id="s-sum" style="color:#9a5b00"></b></span>
+<span class="chip" style="background:#fdeceb;border-color:#f3c9c6">待处理 <b id="s-pend" style="color:#b3261e"></b></span>
+<span style="flex:1"></span><button class="btn">导出Excel</button>
+</div>
+<div class="tbox"><div class="grid h"><div></div><div>原订单号</div><div>最后的补单号</div><div>用户账号</div><div>充值金额</div><div>支付渠道</div><div>异常原因</div><div>三方订单号</div><div>订单状态</div><div>录入时间</div><div>处理时间</div><div>处理人</div><div>操作</div></div><div id="list"></div></div>
+<div style="margin-top:12px;color:#6b7a80">默认仅展示主单，点击左侧「+」展开查看子单</div>
+</div>
+</div>
+</div>
+<div id="modal"></div><div id="modal2"></div><div id="toast" role="status"></div>
+<script>
+var NOW='2026-12-04 17:58:20';
+var S={hide:false,open:{},sel:'',thirdNo:'',remark:'',ack:false,imp:'',results:null,
+rows:[
+{id:'e5',orderNo:'R20261001001',fillNo:'E20261001001',user:'Player1040',amt:600,channel:'GCash',thirdNo:'-',reason:'三方延迟回调成功',status:'pending',importAt:'2026-11-02 09:30:00',createdAt:'2026-10-02 09:10:00',handledAt:'-',handler:'-',remark:'导入时订单在 30 天内，补单时已超期（演示）'},
+{id:'e1',orderNo:'R20261204001',fillNo:'E20261204001',user:'Player1002',amt:300,channel:'GCash',thirdNo:'-',reason:'三方延迟回调成功',status:'pending',importAt:'2026-12-04 17:20:11',handledAt:'-',handler:'-',remark:'玩家反馈已扣款'},
+{id:'e2',orderNo:'R20261204005',fillNo:'E20261204005',user:'Player1011',amt:1000,channel:'Maya',thirdNo:'-',reason:'三方延迟回调成功',status:'pending',importAt:'2026-12-04 15:02:45',handledAt:'-',handler:'-',remark:'玩家反馈已扣款'},
+{id:'e3',orderNo:'R20261203118',fillNo:'E20261203118',user:'Player1004',amt:500,channel:'GCash',thirdNo:'TOID1004',reason:'三方延迟回调成功',status:'success',importAt:'2026-12-04 10:02:33',handledAt:'2026-12-04 10:15:40',handler:'运营C',remark:'三方12-04通知实际成功'},
+{id:'e4m',orderNo:'R20261202077',fillNo:'E20261202077',user:'Player1002',amt:300,channel:'GCash',thirdNo:'-',reason:'三方延迟回调成功',status:'rejected',importAt:'2026-12-03 11:20:00',handledAt:'2026-12-03 11:32:10',handler:'运营C',remark:'三方暂未确认成功'},
+{id:'e4',parent:'e4m',orderNo:'R20261202077',fillNo:'E20261202077-1',user:'Player1002',amt:300,channel:'GCash',thirdNo:'-',reason:'三方延迟回调成功',status:'pending',importAt:'2026-12-04 14:05:12',handledAt:'-',handler:'-',remark:'三方现已确认成功，再次导入'}
+]};
+var LABEL={pending:'待处理',success:'处理成功',rejected:'已驳回'};
+var STY={pending:['#fff1e6','#9a4d00'],success:['#e3f5ec','#176b45'],rejected:['#eceff1','#4f5d64']};
+function fmt(n){return '₱'+n.toLocaleString('en-US')}
+function $(i){return document.getElementById(i)}
+function row(r,child,exp){
+ var st=STY[r.status];
+ return '<div class="grid r'+(child?' c':'')+'"><div>'+(exp?'<button class="exp" aria-label="展开子单" onclick="S.open[\''+r.id+'\']=!S.open[\''+r.id+'\'];render()">'+(S.open[r.id]?'−':'+')+'</button>':'')+'</div>'
+ +'<div style="padding-left:'+(child?32:8)+'px">'+r.orderNo+'</div><div>'+r.fillNo+'</div><div>'+r.user+'</div><div>'+fmt(r.amt)+'</div><div>'+r.channel+'</div><div>'+(r.reason||'-')+'</div><div>'+r.thirdNo+'</div>'
+ +'<div><span class="tag" style="background:'+st[0]+';color:'+st[1]+'">'+LABEL[r.status]+'</span></div><div>'+r.importAt+'</div><div>'+r.handledAt+'</div><div>'+r.handler+'</div>'
+ +'<div style="display:flex;gap:10px"><a onclick="openDetail(\''+r.id+'\')">详情</a>'
+ +(r.status==='pending'?'<a onclick="openFill(\''+r.id+'\')">补单</a><a style="color:#b3261e" onclick="openReject(\''+r.id+'\')">驳回</a>':'')+'</div></div>';
+}
+function render(){
+ var rs=S.rows,h='';
+ rs.filter(function(r){return !r.parent&&!(S.hide&&r.status==='success')}).forEach(function(m){
+  var kids=rs.filter(function(k){return k.parent===m.id&&!(S.hide&&k.status==='success')});
+  h+=row(m,false,kids.length>0);
+  if(S.open[m.id])kids.forEach(function(k){h+=row(k,true,false)});
+ });
+ $('list').innerHTML=h;
+ $('s-total').textContent=rs.length;
+ $('s-pend').textContent=rs.filter(function(r){return r.status==='pending'}).length;
+ $('s-sum').textContent=fmt(rs.filter(function(r){return r.status==='success'}).reduce(function(a,r){return a+r.amt},0));
+}
+
+function say(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(say.t);say.t=setTimeout(function(){t.style.display='none'},2600)}
+function closeModal(){$('modal').innerHTML='';$('modal2').innerHTML=''}
+function cur(){return S.rows.find(function(r){return r.id===S.sel})}
+function infoBlock(r,extra){return '<div class="info"><span>原订单号</span><div>'+r.orderNo+'</div><span>用户账号</span><div>'+r.user+'</div><span>充值金额</span><div>'+fmt(r.amt)+(extra||'')+'</div><span>支付渠道</span><div>'+r.channel+'</div><span>原订单状态</span><div>已过期</div></div>'}
+/* 导入 */
+function openImport(){
+ S.imp='';S.results=null;
+ $('modal').innerHTML='<div class="mask"><div class="dlg" style="width:660px"><h3>异常单导入</h3>'
+ +'<label class="l" for="imp" style="margin-top:0">批量导入：每行一个原充值订单号（仅字母和数字，单次最多 200 个）。仅状态为「已过期」或「失败」且创建时间在近 30 天内的订单可导入。</label><textarea id="imp" rows="6" class="fld" style="height:auto;padding:10px" placeholder="R20261204021&#10;R20261204022&#10;R20261204023" oninput="onImp(this)"></textarea><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span id="imp-cnt" style="color:#6b7a80">已输入 0 个订单号</span><span style="flex:1"></span><a onclick="fillSample()">填入示例订单号</a></div>'
+ +'<label class="l" for="imrs">异常原因</label><select id="imrs" class="fld"><option>三方延迟回调成功</option><option>其它</option></select>'
+ +'<label class="l" for="imr">备注（选填，少于100字符）</label><input id="imr" class="fld" maxlength="99">'
+ +'<div id="imp-res"></div><div class="acts"><button class="btn g" onclick="closeModal()">取消</button><button class="btn o" id="b-val" disabled onclick="runValidate()">校验订单</button><button class="btn" id="b-imp" disabled onclick="doImport()">确定导入通过项</button></div></div></div>';
+}
+function onImp(el){
+ var v=el.value.replace(/[^A-Za-z0-9\n]/g,'');if(v!==el.value)el.value=v;
+ S.imp=v;S.results=null;$('imp-res').innerHTML='';$('imp-cnt').textContent='已输入 '+uniq(v).length+' 个订单号';
+ $('b-val').disabled=!v.trim();$('b-imp').disabled=true;
+}
+function uniq(v){var seen={};return v.split('\n').map(function(t){return t.trim()}).filter(function(t){if(!t||seen[t])return false;seen[t]=1;return true})}
+function fillSample(){var el=$('imp');el.value='R20261204021\nR20261204022\nR20261204023\nR20261204024\nR20261204030\nR20261204031\nR20261204099\nR20261001001\nR20261204001';onImp(el)}
+function runValidate(){
+ var known={R20261204021:{user:'Player1031',amt:800,channel:'GCash'},R20261204022:{user:'Player1032',amt:150,channel:'Maya'},R20261204023:{user:'Player1033',amt:500,channel:'GCash'},R20261204024:{user:'Player1034',amt:2000,channel:'Maya'}};var old={R20261001001:'2026-10-02'};var other={R20261204030:'成功',R20261204031:'支付中',R20261204032:'未受理'};
+ var list=uniq(S.imp);if(list.length>200){say('单次最多导入 200 个订单号');return}
+ var out=list.map(function(no){
+  if(S.rows.some(function(r){return r.orderNo===no&&(r.status!=='rejected'||S.rows.some(function(k){return k.parent===r.id}))}))return {no:no,user:'-',amt:'-',pass:false,reason:'该订单已被导入'};
+  if(old[no])return {no:no,user:'-',amt:'-',pass:false,reason:'该订单创建于 '+old[no]+'，超过近 30 天，不可导入'};
+  if(other[no])return {no:no,user:'-',amt:'-',pass:false,reason:'该订单状态为「'+other[no]+'」，仅已过期、失败订单可导入'};
+  if(known[no])return {no:no,user:known[no].user,amt:fmt(known[no].amt),pass:true,reason:'',raw:known[no]};
+  return {no:no,user:'-',amt:'-',pass:false,reason:'该订单不存在'};
+ });
+ S.results=out;var ok=out.filter(function(x){return x.pass}).length;
+ $('imp-res').innerHTML='<div class="mini"><div class="g5 h"><div>订单号</div><div>用户账号</div><div>金额</div><div>结果</div><div>失败原因</div></div>'
+ +out.map(function(x){return '<div class="g5"><div>'+x.no+'</div><div>'+x.user+'</div><div>'+x.amt+'</div><div style="color:'+(x.pass?'#176b45':'#b3261e')+'">'+(x.pass?'待导入':'跳过')+'</div><div>'+x.reason+'</div></div>'}).join('')+'</div>';
+ $('b-imp').disabled=ok===0;
+ say('校验完成：'+ok+' 条通过，'+(out.length-ok)+' 条失败');
+}
+function doImport(){
+ var add=S.results.filter(function(x){return x.pass}).map(function(x){return {id:'n'+x.no,orderNo:x.no,fillNo:'E'+x.no.slice(1),user:x.raw.user,amt:x.raw.amt,channel:x.raw.channel,thirdNo:'-',reason:'三方延迟回调成功',status:'pending',reason:$('imrs')?$('imrs').value:'三方延迟回调成功',importAt:NOW,handledAt:'-',handler:'-',remark:''}});
+ S.rows=add.concat(S.rows);closeModal();render();say('校验通过的订单已全部导入');
+}
+/* 补单 */
+function openFill(id){
+ S.sel=id;S.thirdNo='';S.remark='';S.ack=false;var r=cur();
+ $('modal').innerHTML='<div class="mask"><div class="dlg" style="width:560px"><h3>充值补单</h3>'+infoBlock(r,'（上分金额，不可修改）')
+ +'<label class="l" for="f-t" style="margin-top:0">三方订单号（必填）</label><input id="f-t" class="fld" oninput="syncFill()">'
+ +'<label class="l" for="f-r">备注（必填，少于100字符）</label><input id="f-r" class="fld" maxlength="99" placeholder="例如：三方于12-04通知该单实际成功" oninput="syncFill()">'
+ +'<label style="display:flex;gap:8px;margin-top:14px"><input type="checkbox" id="f-a" style="margin-top:4px" onchange="syncFill()">我已与三方核实该笔订单支付成功，确认补单并给玩家上分</label>'
+ +'<div class="acts"><button class="btn g" onclick="closeModal()">取消</button><button class="btn" id="b-fill" disabled onclick="confirmStep()">确认补单</button></div></div></div>';
+}
+function syncFill(){
+ S.thirdNo=$('f-t').value;S.remark=$('f-r').value;S.ack=$('f-a').checked;
+ $('b-fill').disabled=!(S.thirdNo.trim()&&S.remark.trim()&&S.ack);
+}
+function confirmStep(){
+ var r=cur();
+ $('modal2').innerHTML='<div class="mask m2"><div class="dlg" style="width:440px"><h3>确认补单？</h3><div style="line-height:1.7;color:#41535a">'+r.orderNo+' 将由“已过期/失败”改为“成功”，并给 '+r.user+' 自动上分 '+fmt(r.amt)+'，提交后不可撤销。</div><div class="acts"><button class="btn g" onclick="$(\'modal2\').innerHTML=\'\'">返回</button><button class="btn" onclick="doFill()">确认提交</button></div></div></div>';
+}
+function doFill(){
+ var r=cur();
+ if(r.createdAt&&(Date.parse(NOW.replace(' ','T'))-Date.parse(r.createdAt.replace(' ','T')))/864e5>30){closeModal();say('该订单创建于 '+r.createdAt.slice(0,10)+'，超过近 30 天，不可补单');return}
+ r.status='success';r.thirdNo=S.thirdNo;r.remark=S.remark;r.handledAt=NOW;r.handler='运营C';
+ closeModal();render();say('补单成功，已为玩家上分');
+}
+/* 驳回 */
+function openReject(id){
+ S.sel=id;S.remark='';var r=cur();
+ $('modal').innerHTML='<div class="mask"><div class="dlg" style="width:520px"><h3>驳回异常单</h3><div style="color:#6b7a80;margin-bottom:14px">驳回只是不再处理该异常单，不修改原订单状态，也不上分。</div>'+infoBlock(r)
+ +'<label class="l" for="r-r" style="margin-top:0">备注（必填，少于100字符）</label><input id="r-r" class="fld" maxlength="99" placeholder="例如：导入错误，需驳回" oninput="S.remark=this.value;$(\'b-rej\').disabled=!this.value.trim()">'
+ +'<div class="acts"><button class="btn g" onclick="closeModal()">取消</button><button class="btn d" id="b-rej" disabled onclick="doReject()">确认驳回</button></div></div></div>';
+}
+function doReject(){
+ var r=cur();r.status='rejected';r.remark=S.remark;r.handledAt=NOW;r.handler='运营C';
+ closeModal();render();say('已驳回该异常单');
+}
+/* 详情 */
+function openDetail(id){
+ S.sel=id;var r=cur(),m=S.rows.find(function(x){return x.id===(r.parent||r.id)});
+ var recs=S.rows.filter(function(x){return x.id===m.id||x.parent===m.id});
+ var okd=recs.some(function(x){return x.status==='success'});
+ $('modal').innerHTML='<div class="mask"><div class="dlg" style="width:860px"><h3>异常单详情</h3><b>基础信息</b>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;background:#f6f8f9;padding:14px;border-radius:6px;margin:8px 0 18px"><div>原订单号：'+m.orderNo+'</div><div>用户账号：'+m.user+'</div><div>充值金额：'+fmt(m.amt)+'</div><div>支付渠道：'+m.channel+'</div><div>原订单状态：'+(okd?'成功':'已过期')+'</div><div>录入时间：'+m.importAt+'</div><div>异常原因：'+(m.reason||'-')+'</div></div>'
+ +'<b>处理记录</b><div class="mini" style="margin-top:8px"><div class="g8 h"><div>补单单号</div><div>状态</div><div>三方订单号</div><div>上分金额</div><div>备注</div><div>账变流水号</div><div>处理时间</div><div>操作人</div></div>'
+ +recs.map(function(x){return '<div class="g8"><div>'+x.fillNo+'</div><div>'+LABEL[x.status]+'</div><div>'+x.thirdNo+'</div><div>'+(x.status==='success'?fmt(x.amt):'-')+'</div><div>'+x.remark+'</div><div>'+(x.status==='success'?'L'+x.fillNo.replace(/\D/g,'').slice(-8):'-')+'</div><div>'+x.handledAt+'</div><div>'+x.handler+'</div></div>'}).join('')+'</div>'
+ +'<div class="acts"><button class="btn g" onclick="closeModal()">关闭</button></div></div></div>';
+}
+render();
+</script>
+</body>
+</html>
