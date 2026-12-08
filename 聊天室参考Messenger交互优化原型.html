@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聊天室参考 Messenger 交互优化 · 原型</title>
+<style>
+:root{--blue:#2F6BFF;--ink:#111;--mute:#6B7280;--line:#ECECF0;--bubble:#EDEDF0;--bg:#E9ECF2}
+@media (prefers-color-scheme:dark){:root{--bg:#14161B}.ctl-title{color:#E8EAF0!important}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:-apple-system,"Helvetica Neue","PingFang SC",Arial,sans-serif;display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:8px 24px;flex-wrap:wrap}
+@media (max-width:520px){body{padding:8px 0;gap:16px}#phone{border-radius:0!important;box-shadow:none!important}}
+button{font-family:inherit;cursor:pointer}
+@keyframes mq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.scrim{animation:fade .2s}
+.tw{animation:pop .36s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+.tile{width:68px;height:68px;border:0;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px)}.tile:active{transform:scale(.93)}
+
+@keyframes dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.dot{width:7px;height:7px;border-radius:4px;background:#8A8F99;display:inline-block;animation:dot 1.1s infinite}
+.dot:nth-child(2){animation-delay:.18s}.dot:nth-child(3){animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.na{animation:none!important}
+</style>
+</head>
+<body>
+
+<!-- 手机 -->
+<div id="phone" style="width:390px;height:min(844px,calc(100vh - 16px));min-height:300px;max-width:100%;position:relative;background:#fff;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(20,30,60,.18)">
+
+<div style="flex:none;height:56px;padding:0 14px 0 16px;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#6B4DF2 0%,#5F7BEA 55%,#47DDB0 100%);color:#fff">
+<div id="roomTitle" style="flex:1;min-width:0;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+<button id="btnAt" aria-label="Mention" style="width:26px;height:26px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:transparent;color:#fff;padding:0;flex:none;font-size:12px">@</button>
+<button id="btnTheme" aria-label="Chat info" style="width:26px;height:26px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:transparent;color:#fff;padding:0;flex:none;font-size:14px">i</button>
+<button id="btnClose" aria-label="Close" style="width:26px;height:26px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:transparent;color:#fff;padding:0;flex:none;font-size:13px">✕</button>
+</div>
+<div style="flex:none;height:30px;background:#FFF3C9;display:flex;align-items:center;gap:8px;padding:0 12px;overflow:hidden">
+<div style="flex:none;font-size:11px;font-weight:800;color:#8A5A00;background:#FFE08A;border-radius:4px;padding:1px 6px">NOTICE</div>
+<div style="flex:1;overflow:hidden;white-space:nowrap"><div style="display:inline-block;animation:mq 16s linear infinite;font-size:13px;font-weight:700;color:#7A4B00">🔥 6PM, Agent Cashback Event — invite friends and earn up to ₱888. Never share your account details with anyone.</div></div>
+</div>
+
+<div id="stage" style="flex:1;position:relative;min-height:0">
+<div id="list" style="position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:14px 0 10px"></div>
+<button id="newPill" style="display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;border:0;border-radius:18px;background:#2F6BFF;color:#fff;font-size:13px;font-weight:600;padding:8px 16px;box-shadow:0 4px 12px rgba(47,107,255,.4)">New messages ↓</button>
+</div>
+
+<div id="replyBar" style="display:none;flex:none;align-items:center;gap:8px;padding:8px 14px;background:#F6F7FA;border-top:1px solid var(--line)">
+<div id="replyTxt" style="flex:1;min-width:0;font-size:12px;color:#4B5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+<button id="btnClearReply" aria-label="Cancel reply" style="border:0;background:none;color:var(--mute);font-size:18px;line-height:1">×</button>
+</div>
+
+<div id="selBar" style="display:none;flex:none;height:64px;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 6px;border-top:1px solid var(--line);background:#fff"><button id="selCancel" style="border:0;background:none;font-size:15px;font-weight:600;color:#2F6BFF;padding:8px 4px">Cancel</button><div id="selCount" style="font-size:14px;color:var(--mute)"></div><button id="selDel" style="border:0;background:none;font-size:15px;font-weight:700;color:#D8322B;padding:8px 4px">Delete</button></div>
+<div id="inputBar" style="flex:none;height:64px;display:flex;align-items:center;gap:10px;padding:0 12px 6px;border-top:1px solid var(--line);background:#fff">
+<button id="btnPlus" aria-label="More" style="width:40px;height:40px;border-radius:20px;border:0;background:#F1F3F7;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div style="flex:1;position:relative;min-width:0"><input id="draft" aria-label="Message" placeholder="Aa" autocomplete="off" style="width:100%;height:40px;border-radius:20px;border:0;background:#F1F3F7;padding:0 54px 0 16px;font-size:15px;outline:none"><button id="btnGif" aria-label="GIFs and stickers" style="position:absolute;right:8px;top:8px;width:38px;height:24px;border-radius:6px;border:0;background:#AEB4C0;color:#fff;font-size:11px;font-weight:800;padding:0">GIF</button></div>
+<button id="btnSend" aria-label="Send" style="width:40px;height:40px;border-radius:20px;border:0;background:var(--blue);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11.5L21 3l-8.5 18-2-7.5z"/></svg></button>
+</div>
+
+<div id="attachPanel" class="sheet" style="display:none;flex:none;background:linear-gradient(180deg,#F8F9FD,#fff);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(20,30,60,.07);padding:10px 22px 30px"><div style="width:36px;height:4px;border-radius:2px;background:#D5D8DE;margin:0 auto 18px"></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center"><div class="tw" style="animation-delay:0ms"><button class="tile" data-attach="Photos" aria-label="Photos" style="background:linear-gradient(145deg,#EAF1FF,#D5E4FF);box-shadow:0 6px 16px rgba(47,107,255,.18)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><circle cx="9" cy="10" r="1.7" fill="#2F6BFF" stroke="none"/><path d="M4 17.5l5-5 3.6 3.6 2.6-2.6 4.8 4.8"/></svg></button><div style="font-size:13px;font-weight:600;color:#1F2937;margin-top:9px;letter-spacing:.1px">Photos</div></div><div class="tw" style="animation-delay:50ms"><button class="tile" data-attach="Camera" aria-label="Camera" style="background:linear-gradient(145deg,#F1ECFF,#E1D8FF);box-shadow:0 6px 16px rgba(122,77,255,.18)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7A4DFF" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8.2h3l1.6-2.6h6.8L17 8.2h3a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V9.2a1 1 0 011-1z"/><circle cx="12" cy="13.4" r="3.6"/></svg></button><div style="font-size:13px;font-weight:600;color:#1F2937;margin-top:9px;letter-spacing:.1px">Camera</div></div><div class="tw" style="animation-delay:100ms"><button class="tile" data-attach="Angpao" aria-label="Angpao" style="background:linear-gradient(150deg,#FF9A4A 0%,#F0452F 60%,#D8322B 100%);box-shadow:0 8px 20px rgba(232,54,47,.38)"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A0"/><stop offset="1" stop-color="#F2B52E"/></linearGradient></defs><circle cx="20" cy="20" r="14" fill="url(#gc)" stroke="#fff3c4" stroke-width="2"/><circle cx="20" cy="20" r="10.2" fill="none" stroke="#C98A12" stroke-width="1.2" opacity=".6"/><text x="20" y="25.5" text-anchor="middle" font-size="15" font-weight="800" fill="#8A4B00" font-family="Arial,sans-serif">&#8369;</text></svg></button><div style="font-size:13px;font-weight:700;color:#D8322B;margin-top:9px;letter-spacing:.1px">Angpao</div></div></div></div>
+<div id="overlay" style="position:absolute;inset:0;z-index:20;display:none"></div>
+<div id="toast" style="display:none;position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:rgba(20,20,30,.88);color:#fff;font-size:13px;border-radius:18px;padding:8px 16px"></div>
+</div>
+
+<!-- 原型控制 -->
+<div style="width:340px;max-width:100%;display:flex;flex-direction:column;gap:16px;color:#111">
+<div style="font-size:18px;font-weight:700;color:var(--ink)" class="ctl-title">原型控制</div>
+<button id="btnSim" style="height:44px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-size:14px;font-weight:600">模拟他人发言</button>
+<button id="btnAge" style="height:44px;border-radius:12px;border:1px solid #D5D8DE;background:#fff;color:#111;font-size:14px;font-weight:600">快进 15 分钟（演示撤回时限）</button>
+<div style="background:#fff;border-radius:14px;padding:16px;font-size:13px;line-height:1.6;color:#374151">
+<div style="font-weight:700;color:#111;margin-bottom:6px">可以试的操作</div>
+1. 右键消息（手机长按）：弹出表情条、Reply、Copy、Delete；直接点击消息不弹出。点表情条末尾「+」展开表情面板（含 789 reactions）。<br>
+2. 点消息右下角的表情：查看所有回应的人，可按表情筛选，自己的回应可取消。第 2 条消息有多人回应。<br>
+3. Reply 后发送：气泡里带引用框，点引用框跳到原消息并高亮。<br>
+4. Delete：进入多选，点消息勾选，底部点 Delete。选的全是自己 15 分钟内发的消息时可选「Delete for everyone」，否则只能 Delete for me。点右侧「快进 15 分钟」可看到时限过期后的效果。<br>
+5. Copy：文字消息复制文字，GIF、贴图消息复制图片。<br>
+6. 点输入栏加号（变成 ×）：展开 Photos、Camera、Angpao，再点 × 收起。点输入框内的 GIF：GIFs / Stickers 面板，点一张即发送。<br>
+7. 右键点击聊天背景空白处：弹出主题页，选择预设背景，只对你自己生效。<br>
+8. 输入框为空时，发送键显示当前主题对应的图标（默认 👍，换主题后随之变化），点一下直接发出；输入文字后变成发送箭头。<br>
+<div style="margin-top:10px;color:var(--mute)">说明：所有消息均为演示数据。</div>
+</div>
+</div>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var pool={girls:{names:[['Mika','#F08BA8'],['Jun','#4C8DF0'],['Bea','#9B8CF0'],['Paolo','#4FAF72']],lines:['Hi everyone! anyone up for the 8pm angpao later?','kumusta everyone? good evening','who else is on slots tonight','sana malaki next angpao hehe','loving the new chat theme btw','lucky streak today, please stay','that last round was wild','who is online for the next drop'],online:128}};
+var TICON=['👍','🍑','🍃','🌊','🌙','☀️'];
+var SENDSVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 11.5L21 3l-8.5 18-2-7.5z"/></svg>';
+var themes=[['Plain','#FFFFFF','#FFFFFF'],['Peach','#FDE4D6','#F6B9B0'],['Mint','#DDF5EA','#A7E0CB'],['Ocean','#D6E9FF','#8FB8F5'],['Dusk','#E4DBFF','#B7A4F2'],['Sunny','#FFF1C9','#F7CF77']];
+var GIFS=[['HOHO HAYS!','#FDE1E1'],['THANK YOU SA ANGPAO!','#FFF0C9'],['UBOS NA NAMAN!','#E6E0FA'],['SALAMAT, 789!','#DDF2E6'],['JACKPOT!','#FFE9B8'],['HO HO HO!','#FAD7D7'],['BIG WIN!','#E1EEFF'],['ARAY KO!','#E9E3FA'],['BALATO NAMAN!','#DFF3E8'],['SAYANG!','#FFE4D6'],['SANA ALL!','#FDE8F1'],['PASKONG PALDO!','#FFF1C9']];
+var STK=[['GG!','#E1EEFF'],['LUCKY!','#FFF0C9'],['OMG!','#FDE8F1'],['NICE!','#DDF2E6'],['LOL','#FFE4D6'],['WOW!','#E6E0FA'],['HELP','#FAD7D7'],['YES!','#DFF3E8'],['OOPS','#FFE9B8'],['GOOD LUCK','#E9E3FA'],['THANKS','#FDE1E1'],['HI!','#E1EEFF']];
+var REACT=['❤️','😆','😮','😢','😡','👍'];
+var GRID=['😀','😃','😄','😁','😆','🥹','😅','😂','🤣','🥲','☺️','😊','😇','🙂'];
+var S={selMode:false,sel:[],room:'girls',sec:0,recent:0,aiWait:3,typing:-1,nextId:8,menu:null,panel:'',theme:0,gifTab:'GIFs',emTab:'heart',replyTo:'',
+msgs:[{id:1,ai:0,text:'Hi everyone! anyone up for the 8pm angpao later?'},{id:2,ai:1,text:'omg yes, count me in',rx:[{n:'Mika',c:'#F08BA8',e:'❤️'},{n:'Bea',c:'#9B8CF0',e:'❤️'},{n:'Paolo',c:'#4FAF72',e:'😆'},{n:'Alex',c:'#5B6B86',e:'🔥'}]},{id:3,me:1,at:-300,text:'same here!'},{id:4,ai:2,text:'kumusta everyone? good evening'},{id:5,ai:3,text:'who else is on slots tonight'},{id:6,ai:0,text:'lucky streak today, please stay',rx:[{n:'Jun',c:'#4C8DF0',e:'👍'}]},{id:7,ai:1,text:'sana malaki next angpao hehe'}]};
+function canAll(){return S.sel.length>0&&S.sel.every(function(id){var m=S.msgs.filter(function(x){return x.id===id})[0];return m&&m.me&&!m.recalled&&typeof m.at==='number'&&(S.sec-m.at)<=900})}
+function mode(){return S.recent===0?0:(S.recent<4?1:2)}
+function av(c,ch){return '<div style="width:32px;height:32px;border-radius:16px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;background:'+c+'">'+esc(ch)+'</div>'}
+function rxPill(m,click){var r=m.rx||[];if(!r.length)return '';var cnt={},k;r.forEach(function(x){cnt[x.e]=(cnt[x.e]||0)+1});var es=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,3);var mine=r.some(function(x){return x.n==='You'});var bd='2px solid '+(mine?'#9DBBFF':'#E9ECF2');var tag=click?'button data-rlist="'+m.id+'" aria-label="See reactions"':'div';var base='position:absolute;right:6px;bottom:-12px;height:24px;border-radius:12px;background:#fff;border:'+bd+';font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;';var inner=r.length===1?'<span style="width:20px;text-align:center">'+r[0].e+'</span>':'<span style="padding:0 7px 0 5px;white-space:nowrap;display:flex;align-items:center;gap:1px">'+es.join('')+'<span style="font-size:12px;color:#4B5563;margin-left:3px">'+r.length+'</span></span>';return '<'+tag+' style="'+base+(r.length===1?'width:24px;':'')+'">'+inner+'</'+(click?'button':'div')+'>'}
+function who(m){return m.real?['Alex','#5B6B86']:(pool.girls.names[(+m.ai||0)%4]||['Guest','#8A8F99'])}
+function renderList(){
+var L=$('list'),near=(L.scrollHeight-L.scrollTop-L.clientHeight)<60,stick=S.force||near,prev=L.scrollTop;S.force=false;
+var h='<div style="flex:1"></div>';
+S.msgs.forEach(function(m){
+var me=!!m.me,a=me?['','']:who(m);
+if(m.recalled){h+='<div data-mid="'+m.id+'" style="display:flex;justify-content:flex-end;padding:3px 12px"><div style="font-size:13px;font-style:italic;color:#8A8F99;border:1px solid #DDE0E6;border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.6)">You unsent a message</div></div>';return}
+var sel=S.selMode&&S.sel.indexOf(m.id)>=0;
+h+='<div data-mid="'+m.id+'" style="display:flex;gap:8px;align-items:flex-end;padding:3px 12px;justify-content:'+(S.selMode?'flex-start':(me?'flex-end':'flex-start'))+(S.hl===m.id?';background:rgba(47,107,255,.16)':(sel?';background:rgba(47,107,255,.10)':''))+';transition:background .3s">';
+if(S.selMode)h+='<div data-pick="'+m.id+'" style="flex:none;align-self:center;width:22px;height:22px;border-radius:11px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;'+(sel?'background:#2F6BFF;border:2px solid #2F6BFF':'background:#fff;border:2px solid #C3C8D2')+'">'+(sel?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':'')+'</div>';
+if(S.selMode&&me)h+='<div style="flex:1"></div>';
+if(!me)h+='<div style="position:relative;width:32px;height:32px;flex:none">'+av(a[1],a[0].charAt(0))+'<div style="position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:5px;background:#31C46B;border:2px solid #fff"></div></div>';
+h+='<div style="max-width:250px;display:flex;flex-direction:column;gap:2px;align-items:'+(me?'flex-end':'flex-start')+'">';
+if(!me)h+='<div style="font-size:11px;color:var(--mute);padding-left:4px">'+esc(a[0])+'</div>';
+h+='<div style="position:relative;margin-bottom:'+((m.rx&&m.rx.length)?'12px':'0')+'">'+(m.sticker?'<button data-open="'+m.id+'" aria-label="Sticker" style="border:0;width:104px;height:104px;border-radius:18px;background:'+m.sticker[1]+';color:#8A1B16;font-size:15px;font-weight:800;line-height:1.1;padding:8px;text-align:center">'+esc(m.sticker[0])+'</button>':'<button data-open="'+m.id+'" style="border:0;text-align:left;font-size:15px;line-height:1.35;padding:9px 14px;border-radius:18px;max-width:250px;background:'+(me?'#2F6BFF':'#EDEDF0')+';color:'+(me?'#fff':'#111')+'">'+(m.quote?'<span data-jump="'+(m.quoteId||'')+'" style="display:block;text-align:left;border-radius:10px;padding:7px 10px;margin:0 0 8px;min-width:150px;background:'+(me?'rgba(255,255,255,.2)':'rgba(0,0,0,.07)')+'"><span style="display:flex;align-items:center;gap:6px;font-size:11px;opacity:.85"><b style="font-weight:700">'+esc(m.quoteWho||'')+'</b><span>'+esc(m.quoteTime||'')+'</span><svg style="margin-left:auto" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="display:block;margin-top:4px;font-size:13px;line-height:1.3">'+(m.quoteSticker?'<span style="display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:10px;background:'+m.quoteSticker[1]+';color:#8A1B16;font-size:12px;font-weight:800;text-align:center">'+esc(m.quoteSticker[0])+'</span>':esc(m.quote))+'</span></span>':'')+esc(m.text)+'</button>');
+h+=rxPill(m,true);
+h+='</div></div></div>';
+});
+if(h!==S.lastHtml){S.lastHtml=h;L.innerHTML=h;L.scrollTop=stick?L.scrollHeight:prev}else if(stick){L.scrollTop=L.scrollHeight}
+if(stick)S.unread=false;
+$('newPill').style.display=S.unread?'block':'none';
+}
+function renderStatic(){
+var th=themes[S.theme]||themes[0];
+$('stage').style.background=S.bgImg?'center/cover no-repeat url("'+S.bgImg+'")':'linear-gradient(170deg,'+th[1]+','+th[2]+')';
+$('roomTitle').textContent='789Bingo Chat Room (60,114)';
+
+
+updateSend();$('selBar').style.display=S.selMode?'flex':'none';$('inputBar').style.display=S.selMode?'none':'flex';$('selCount').textContent=S.sel.length?S.sel.length+' selected':'Select messages';$('selDel').style.opacity=S.sel.length?'1':'.35';
+var ap=S.panel==='attach'&&!S.selMode,pl=$('attachPanel');
+if(pl.style.display!==(ap?'block':'none'))pl.style.display=ap?'block':'none';
+var bp=$('btnPlus');if(bp.dataset.on!==(ap?'1':'0')){bp.dataset.on=ap?'1':'0';bp.innerHTML=ap?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}
+var rb=$('replyBar');rb.style.display=S.replyTo?'flex':'none';$('replyTxt').textContent='Replying to: '+(S.replyTo?S.replyTo.text:'');
+}
+function renderOverlay(){
+var o=$('overlay'),h='';
+if(S.bgMenu){var bm=S.bgMenu;h='<div data-close style="position:absolute;inset:0"></div><div style="position:absolute;left:'+bm.x+'px;top:'+bm.y+'px;width:210px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:6px"><button data-act="bg" style="width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:10px 12px;font-size:14px;color:#111">Change chat background…</button></div>';
+}else if(S.menu!==null&&S.panel!=='emoji'){
+var m=S.msgs.filter(function(x){return x.id===S.menu})[0]||{text:''},mi=S.menuInfo||{top:300,me:false,h:40};
+var PH=$('phone').clientHeight;var top=Math.max(70,Math.min(mi.top-64,PH-64-mi.h-12-160));
+var al=mi.me?'flex-end':'flex-start';
+var bub=m.sticker?'<div style="width:104px;height:104px;border-radius:18px;background:'+m.sticker[1]+';color:#8A1B16;font-size:15px;font-weight:800;line-height:1.1;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center">'+esc(m.sticker[0])+'</div>':'<div style="max-width:250px;background:'+(mi.me?'#2F6BFF':'#EDEDF0')+';color:'+(mi.me?'#fff':'#111')+';border-radius:18px;padding:9px 14px;font-size:15px;line-height:1.35">'+esc(m.text)+'</div>';
+h='<div data-close style="position:absolute;inset:0;background:rgba(30,30,40,.5);backdrop-filter:blur(8px)"></div><div style="position:absolute;left:14px;right:14px;top:'+top+'px;display:flex;flex-direction:column;gap:8px;align-items:'+al+';pointer-events:none">';
+h+='<div style="pointer-events:auto;display:flex;gap:2px;background:#fff;border-radius:34px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.18)">'+REACT.map(function(e){return '<button data-react="'+e+'" aria-label="React" style="border:0;background:none;font-size:28px;width:40px;height:40px;padding:0">'+e+'</button>'}).join('')+'<button data-panel="emoji" aria-label="More reactions" style="border:0;background:#F1F3F7;width:40px;height:40px;border-radius:20px;font-size:22px;padding:0;color:#111">+</button></div>';
+h+='<div style="position:relative;margin-bottom:'+((m.rx&&m.rx.length)?'12px':'0')+'">'+bub+rxPill(m,false)+'</div>';
+var row='width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:#F6F6F7;padding:14px 16px;font-size:15px;color:#111';
+var ic='width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+h+='<div style="pointer-events:auto;width:250px;margin-top:6px;background:#F6F6F7;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)"><button data-act="reply" style="'+row+';border-bottom:1px solid #E4E5E8">Reply<svg '+ic+'><path d="M10 6L4 12l6 6M4 12h10a6 6 0 016 6"/></svg></button><button data-act="copy" style="'+row+';border-bottom:1px solid #E4E5E8">Copy<svg '+ic+'><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button data-act="delete" style="'+row+';border-bottom:0;color:#D8322B">Delete<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D8322B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>';
+}else if(S.panel==='delconfirm'){
+h='<div data-close style="position:absolute;inset:0;background:rgba(0,0,0,.35);animation:fade .2s"></div><div class="sheet" style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:18px 20px 26px;display:flex;flex-direction:column;gap:12px"><div style="font-size:16px;font-weight:700;color:#111;text-align:center">Delete '+S.sel.length+' message'+(S.sel.length>1?'s':'')+'?</div><div style="font-size:13px;color:#6B7280;text-align:center;line-height:1.5">'+(canAll()?'Delete for everyone removes them for all members and leaves "You unsent a message". Delete for me only removes them from your view. Available for your own messages within 15 minutes.':'This removes them from your view only. Other people in the chat room can still see them. Delete for everyone is only available for your own messages within 15 minutes of sending.')+'</div>'+(canAll()?'<button data-act="delall" style="height:46px;border:0;border-radius:12px;background:#D8322B;color:#fff;font-size:15px;font-weight:700">Delete for everyone</button>':'')+'<button data-act="delok" style="height:46px;border:0;border-radius:12px;background:'+(canAll()?'#FDE8E5;color:#D8322B':'#D8322B;color:#fff')+';font-size:15px;font-weight:700">Delete for me</button><button data-act="delno" style="height:46px;border:0;border-radius:12px;background:#F1F3F7;color:#111;font-size:15px;font-weight:600">Cancel</button></div>';
+}else if(S.panel==='emoji'){
+var eb=function(e,bg,sz){return '<button data-react="'+e+'" aria-label="React" style="border:0;background:'+(bg||'none')+';border-radius:12px;font-size:'+(sz||28)+'px;padding:0;width:44px;height:44px;flex:none">'+e+'</button>'};
+var lab='font-size:13px;font-weight:700;color:#4B5563;margin:16px 0 8px';
+var grid=function(l){return '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;justify-items:center">'+l.map(function(e){return eb(e)}).join('')+'</div>'};
+var SM=['😀','😃','😄','😁','😆','🥹','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😍','🥰','😘','😋','😎','🤩'];
+var AN=['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸'];
+var FD=['🍎','🍊','🍋','🍌','🍉','🍇','🍓','🍒','🍕','🍔','🍟','🌭','🍿','🍩'];
+var body='';
+if(S.emTab==='heart'){
+body='<div style="'+lab.replace('margin:16px','margin:6px')+'">Recent</div><div style="display:flex;gap:10px">'+eb('😆','#F1F3F7')+eb('❤️')+eb('👍')+'</div>'
++'<div style="'+lab+'">789 reactions</div><div style="display:flex;justify-content:space-between">'+['🧧','🎉','💰','🍀','🔥','😭','🙏'].map(function(e){return '<button data-react="'+e+'" aria-label="789 reaction" style="border:2px solid #E8B44C;background:linear-gradient(160deg,#FFF3C9,#FFD978);border-radius:22px;font-size:22px;padding:0;width:44px;height:44px;flex:none">'+e+'</button>'}).join('')+'</div>'
++'<div style="'+lab+'">Smileys &amp; people</div>'+grid(SM.slice(0,14));
+}else if(S.emTab==='clock'){body='<div style="'+lab+'">Recent</div><div style="display:flex;gap:10px">'+eb('😆','#F1F3F7')+eb('❤️')+eb('👍')+'</div>'}
+else if(S.emTab==='smile'){body='<div style="'+lab+'">Smileys &amp; people</div>'+grid(SM)}
+else if(S.emTab==='cat'){body='<div style="'+lab+'">Animals &amp; nature</div>'+grid(AN)}
+else{body='<div style="'+lab+'">Food &amp; drink</div>'+grid(FD)}
+var tabs=[['heart','<path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" fill="currentColor"/>'],['clock','<circle cx="12" cy="12" r="8.5" fill="currentColor"/><path d="M12 7.5V12l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'],['smile','<circle cx="12" cy="12" r="8.5" fill="currentColor"/><circle cx="9" cy="10.5" r="1.3" fill="#fff"/><circle cx="15" cy="10.5" r="1.3" fill="#fff"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>'],['cat','<path d="M5 4l4 3h6l4-3v9a7 7 0 01-14 0z" fill="currentColor"/>'],['food','<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']];
+h='<div data-close class="scrim" style="position:absolute;inset:0;background:rgba(30,30,40,.4)"></div><div class="sheet" style="position:absolute;left:0;right:0;bottom:0;top:34%;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden"><div style="flex:none;padding:10px 16px 0"><div style="width:36px;height:4px;border-radius:2px;background:#D5D8DE;margin:0 auto 12px"></div></div><div style="flex:1;overflow:auto;padding:0 16px">'+body+'</div><div style="flex:none;display:flex;justify-content:space-between;padding:8px 16px 22px;border-top:1px solid #F0F0F3">'+tabs.map(function(t){var on=S.emTab===t[0];return '<button data-etab="'+t[0]+'" aria-label="'+t[0]+'" style="width:64px;height:40px;border:0;border-radius:20px;display:flex;align-items:center;justify-content:center;background:'+(on?'#F1F3F7':'none')+';color:'+(on?'#111':'#6B7280')+'"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'+t[1]+'</svg></button>'}).join('')+'</div></div>';
+}else if(S.panel==='gif'){
+var set=S.gifTab==='Stickers'?STK:GIFS;
+h='<div data-close class="scrim" style="position:absolute;inset:0;background:rgba(30,30,40,.4)"></div><div class="sheet" style="position:absolute;left:0;right:0;bottom:0;top:14%;background:#fff;border-radius:20px 20px 0 0;overflow:hidden"><div style="width:36px;height:4px;border-radius:2px;background:#D5D8DE;margin:10px auto 12px"></div><div style="margin:0 14px;background:#F1F3F7;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">';
+['GIFs','Stickers'].forEach(function(t){var on=S.gifTab===t;h+='<button data-gtab="'+t+'" style="height:36px;border:0;border-radius:11px;font-size:15px;font-weight:600;color:'+(on?'#111':'#4B5563')+';background:'+(on?'#fff':'transparent')+';box-shadow:'+(on?'0 1px 3px rgba(0,0,0,.12)':'none')+'">'+t+'</button>'});
+h+='</div>';
+
+{h+='<div style="padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">';set.forEach(function(g,i){h+='<button data-sticker="'+i+'" aria-label="'+esc(g[0])+'" style="height:118px;border:0;border-radius:14px;background:'+g[1]+';color:#8A1B16;font-size:14px;font-weight:800;line-height:1.15;padding:8px">'+esc(g[0])+'</button>'});h+='</div>'}
+h+='</div>';
+}else if(S.panel==='rlist'){
+var rm=S.msgs.filter(function(x){return x.id===S.rl})[0]||{rx:[]},rr=rm.rx||[],tabs=['All'],cc={};rr.forEach(function(x){cc[x.e]=(cc[x.e]||0)+1});Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]}).forEach(function(e){tabs.push(e)});if(tabs.indexOf(S.rTab)<0)S.rTab='All';
+var shown=rr.filter(function(x){return S.rTab==='All'||x.e===S.rTab});
+h='<div data-close class="scrim" style="position:absolute;inset:0;background:rgba(30,30,40,.4)"></div><div class="sheet" style="position:absolute;left:0;right:0;bottom:0;top:42%;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden"><div style="flex:none;padding:10px 16px 0"><div style="width:36px;height:4px;border-radius:2px;background:#D5D8DE;margin:0 auto 10px"></div><div style="font-size:17px;font-weight:700;color:#111;text-align:center;margin-bottom:10px">Reactions</div><div style="display:flex;gap:6px;overflow:auto;padding-bottom:10px;border-bottom:1px solid #F0F0F3">'+tabs.map(function(t){var on=S.rTab===t;return '<button data-rtab="'+t+'" style="flex:none;border:0;border-radius:16px;height:32px;padding:0 12px;font-size:14px;font-weight:600;background:'+(on?'#E7F0FF':'#F1F3F7')+';color:'+(on?'#1D5BFF':'#4B5563')+'">'+(t==='All'?'All '+rr.length:t+' '+cc[t])+'</button>'}).join('')+'</div></div><div style="flex:1;overflow:auto;padding:4px 16px 16px">'+shown.map(function(x){var me=x.n==='You';return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0">'+av(x.c,x.n.charAt(0))+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;color:#111">'+esc(x.n)+'</div>'+(me?'<button data-rme="1" style="border:0;background:none;padding:0;font-size:12px;color:#6B7280">Tap to remove</button>':'')+'</div><div style="font-size:24px">'+x.e+'</div></div>'}).join('')+'</div></div>';
+}else if(S.panel==='theme'){
+h='<div data-close class="scrim" style="position:absolute;inset:0;background:rgba(30,30,40,.4)"></div><div class="sheet" style="position:absolute;left:0;right:0;bottom:0;top:10%;background:#fff;border-radius:20px 20px 0 0;overflow:hidden"><div style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px"><div style="width:50px"></div><div style="font-size:17px;font-weight:700;color:#111">Theme</div><button data-close style="width:50px;border:0;background:none;font-size:16px;font-weight:600;color:#2F6BFF;text-align:right;padding:0">Done</button></div><div style="padding:0 18px 10px;font-size:12px;color:#8A8F99;text-align:center">Only you can see this background. Other members are not affected.</div><div style="padding:4px 18px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;align-content:start">';
+themes.forEach(function(t,i){h+='<div style="text-align:center"><button data-theme="'+i+'" aria-label="'+t[0]+'" style="width:100%;height:150px;border-radius:18px;border:'+(i===0?'1px solid #E3E5EA':'0')+';padding:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,'+t[1]+','+t[2]+')">'+(S.theme===i?'<span style="width:34px;height:34px;border-radius:17px;background:#2F6BFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>':'')+'</button><div style="font-size:13px;color:#111;margin-top:6px">'+t[0]+'</div></div>'});
+h+='</div></div>';
+}
+var key=S.bgMenu?'bg':(S.panel==='emoji'||S.panel==='gif'||S.panel==='theme'||S.panel==='rlist'?S.panel:(S.menu!==null?'menu':S.panel));if(h&&S.lastOv===key&&(key==='gif'||key==='theme'||key==='emoji'||key==='rlist')){h=h.replace(/class="sheet"/g,'class="sheet na"').replace(/class="scrim"/g,'class="scrim na"')}S.lastOv=h?key:'';
+o.innerHTML=h;o.style.display=h?'block':'none';
+}
+function flash(t,ms){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(function(){e.style.display='none'},ms||1400)}
+window.addEventListener('error',function(ev){flash('Error: '+ev.message+' (line '+ev.lineno+':'+ev.colno+')',10000)});
+function addMsg(text,me){
+S.msgs.push({id:S.nextId++,at:S.sec,text:text,me:me?1:0,real:me?0:1,ai:3,quote:S.replyTo?S.replyTo.text:'',quoteWho:S.replyTo?S.replyTo.who:'',quoteTime:S.replyTo?S.replyTo.time:'',quoteSticker:S.replyTo?S.replyTo.sticker:null,quoteId:S.replyTo?S.replyTo.id:0});
+S.msgs=S.msgs.slice(-60);S.recent++;S.typing=-1;S.aiWait=Math.max(S.aiWait,6);S.replyTo='';S.force=true;renderAll();revealLast();
+}
+function revealLast(){var L=$('list');L.scrollTop=L.scrollHeight;var rows=L.querySelectorAll('[data-mid]');var r=rows[rows.length-1];if(r)r.scrollIntoView({block:'end',inline:'nearest'});$('draft').scrollIntoView({block:'nearest'})}
+function renderAll(){renderStatic();renderList();renderOverlay()}
+function tick(){S.sec++}
+function react(e){S.msgs.forEach(function(m){if(m.id===S.menu){var r=(m.rx||[]).filter(function(x){return x.n!=='You'}),had=(m.rx||[]).some(function(x){return x.n==='You'&&x.e===e});if(!had)r.push({n:'You',c:'#2F6BFF',e:e});m.rx=r}});S.menu=null;S.panel='';renderAll()}
+$('phone').addEventListener('click',function(ev){
+if(S.selMode&&!ev.target.closest('#overlay')){var rw=ev.target.closest('[data-mid]');if(rw){var id=+rw.dataset.mid,i=S.sel.indexOf(id);var tm=S.msgs.filter(function(x){return x.id===id})[0];if(tm&&tm.recalled)return;if(i>=0)S.sel.splice(i,1);else S.sel.push(id);renderAll();return}}
+var t=ev.target.closest('[data-jump],[data-etab],[data-gtab],[data-sticker],[data-attach],[data-open],[data-react],[data-act],[data-close],[data-panel],[data-theme],[data-rlist],[data-rtab],[data-rme]');if(!t)return;
+if(t.dataset.rlist!==undefined){S.rl=+t.dataset.rlist;S.rTab='All';S.menu=null;S.panel='rlist';renderOverlay()}
+else if(t.dataset.rtab!==undefined){S.rTab=t.dataset.rtab;renderOverlay()}
+else if(t.dataset.rme!==undefined){S.msgs.forEach(function(m){if(m.id===S.rl)m.rx=(m.rx||[]).filter(function(x){return x.n!=='You'})});S.panel='';renderAll()}
+else if(t.dataset.jump!==undefined){jump(+t.dataset.jump)}
+else if(t.dataset.gtab){S.gifTab=t.dataset.gtab;renderOverlay()}
+else if(t.dataset.sticker!==undefined){var st=(S.gifTab==='Stickers'?STK:GIFS)[+t.dataset.sticker];if(!st){return}S.panel='';S.msgs.push({id:S.nextId++,me:1,at:S.sec,text:st[0],sticker:st});S.msgs=S.msgs.slice(-60);S.recent++;S.typing=-1;S.aiWait=Math.max(S.aiWait,6);S.force=true;renderAll();revealLast()}
+else if(t.dataset.act==='bg'){S.bgMenu=null;S.panel='theme';renderOverlay()}
+else if(t.dataset.attach){S.panel='';renderAll();flash(t.dataset.attach==='Angpao'?'Angpao: opens the Phase 1 send flow':t.dataset.attach+' (demo only)')}
+else if(t.dataset.open){}
+else if(t.dataset.react){if(S.menu===null){flash('Right-click a message first');S.panel='';renderOverlay()}else react(t.dataset.react)}
+else if(t.dataset.act==='reply'){var m=S.msgs.filter(function(x){return x.id===S.menu})[0];S.replyTo=m?{id:m.id,text:m.text,who:(m.me?'You':who(m)[0]),sticker:m.sticker||null,time:fmtT(m.at)}:'';S.menu=null;renderAll();$('draft').focus()}
+else if(t.dataset.act==='delete'){S.sel=S.menu!==null?[S.menu]:[];S.selMode=true;S.menu=null;S.panel='';S.replyTo='';renderAll()}
+else if(t.dataset.act==='delok'){var ds=S.sel.slice();S.msgs=S.msgs.filter(function(x){return ds.indexOf(x.id)<0});S.sel=[];S.selMode=false;S.panel='';S.force=true;renderAll();flash('Deleted for you')}
+else if(t.dataset.act==='delall'){var da=S.sel.slice();S.msgs.forEach(function(x){if(da.indexOf(x.id)>=0){x.recalled=1;x.text='';x.sticker=null;x.rx=[]}});S.sel=[];S.selMode=false;S.panel='';S.force=true;renderAll();flash('Unsent for everyone')}
+else if(t.dataset.act==='delno'){S.panel='';renderOverlay()}
+else if(t.dataset.act==='copy'){var cm=S.msgs.filter(function(x){return x.id===S.menu})[0];S.menu=null;renderOverlay();if(cm&&cm.sticker){flash('Image copied')}else{try{navigator.clipboard&&navigator.clipboard.writeText(cm?cm.text:'')}catch(e){}flash('Text copied')}}
+else if(t.dataset.panel){S.panel=t.dataset.panel;S.emTab='heart';renderOverlay()}
+else if(t.dataset.etab){S.emTab=t.dataset.etab;renderOverlay()}
+else if(t.dataset.act==='custom'){flash('Customize reactions (demo only)')}
+else if(t.dataset.theme!==undefined){S.theme=+t.dataset.theme;S.bgImg=null;renderAll()}
+else if(t.hasAttribute('data-close')){S.menu=null;S.panel='';S.bgMenu=null;renderOverlay()}
+});
+function jump(id){var row=$('list').querySelector('[data-mid="'+id+'"]');
+if(!id||!row){flash('Original message is no longer available');return}
+S.hl=id;renderList();row=$('list').querySelector('[data-mid="'+id+'"]');var L=$('list');
+L.scrollTo({top:Math.max(0,row.offsetTop-L.clientHeight/2+row.offsetHeight/2),behavior:'smooth'});
+setTimeout(function(){S.hl=null;renderList()},1600)}
+var lp=null;
+function openMenu(el){var r=el.getBoundingClientRect(),pr=$('phone').getBoundingClientRect(),sc=1;S.menuInfo={top:r.top-pr.top,h:r.height,me:el.parentNode.parentNode.style.alignItems==='flex-end'};S.panel='';S.menu=+el.dataset.open;renderOverlay()}
+$('phone').addEventListener('contextmenu',function(ev){if(S.selMode){ev.preventDefault();return}var el=ev.target.closest('[data-open]');if(el){ev.preventDefault();openMenu(el);return}
+if(ev.target.closest('#stage')&&!ev.target.closest('#overlay')){ev.preventDefault();var pr=$('phone').getBoundingClientRect();S.menu=null;S.panel='';S.bgMenu=null;S.panel='theme';renderOverlay()}});
+$('phone').addEventListener('touchstart',function(ev){var el=ev.target.closest('[data-open]');if(el){lp=setTimeout(function(){lp=null;openMenu(el)},450)}},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(function(n){$('phone').addEventListener(n,function(){if(lp){clearTimeout(lp);lp=null}},{passive:true})});
+$('newPill').onclick=function(){S.force=true;renderList()};
+$('selCancel').onclick=function(){S.selMode=false;S.sel=[];renderAll()};
+$('selDel').onclick=function(){if(!S.sel.length){flash('Select messages first');return}S.panel='delconfirm';renderOverlay()};
+$('btnAge').onclick=function(){S.sec+=901;flash('已快进 15 分钟：之前发的消息不能再对所有人删除')};
+$('btnAt').onclick=function(){var d=$('draft');d.value+=(d.value&&!/ $/.test(d.value)?' @':'@');d.focus()};
+$('btnClose').onclick=function(){flash('Closes the chat room')};
+$('btnTheme').onclick=function(){};
+$('btnGif').onclick=function(){S.menu=null;S.panel='gif';renderOverlay()};
+$('btnPlus').onclick=function(){S.menu=null;S.panel=S.panel==='attach'?'':'attach';S.force=true;renderAll()};
+$('btnClearReply').onclick=function(){S.replyTo='';renderStatic()};
+function fmtT(at){var d=new Date(Date.now()-Math.max(0,S.sec-at)*1000),h=d.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;var p=function(n){return(n<10?'0':'')+n};return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(h)+':'+p(d.getMinutes())+' '+ap}
+function quickIcon(){return S.bgImg?'👍':(TICON[S.theme]||'👍')}
+function updateSend(){var has=!!$('draft').value.trim(),b=$('btnSend'),want=has?'send':quickIcon();if(b.dataset.st===want)return;b.dataset.st=want;if(has){b.style.background='var(--blue)';b.innerHTML=SENDSVG;b.setAttribute('aria-label','Send')}else{b.style.background='none';b.innerHTML='<span style="font-size:28px;line-height:1">'+want+'</span>';b.setAttribute('aria-label','Send '+want)}}
+function send(){var v=$('draft').value.trim();if(v){$('draft').value='';addMsg(v,true)}else{addMsg(quickIcon(),true)}updateSend()}
+$('btnSend').onclick=send;
+$('draft').addEventListener('keydown',function(e){if(e.key==='Enter'&&$('draft').value.trim())send()});
+$('draft').addEventListener('input',updateSend);
+$('btnSim').onclick=function(){addMsg(['same lol','sino mag-aabang ng angpao?','haha true','hello po'][S.nextId%4],false)};
+renderAll();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
