@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聊天室参考 Messenger 交互优化 PRD</title>
+<style>
+body{margin:0;background:#f5f6f8;color:#1f2329;font-family:-apple-system,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif;line-height:1.75;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:40px 32px 80px;background:#fff;min-height:100vh}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 12px;padding-bottom:6px;border-bottom:1px solid #e6e8ec}
+h3{font-size:17px;margin:26px 0 10px}
+p{margin:8px 0}
+.meta{color:#6b7280;font-size:14px}
+a{color:#2f6bff}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid #e1e4ea;padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f5f8;font-weight:600}
+ul,ol{padding-left:24px}
+li{margin:6px 0}
+.chk{list-style:none;padding-left:0}
+.chk li{padding-left:26px;position:relative}
+.chk li::before{content:"";position:absolute;left:2px;top:7px;width:14px;height:14px;border:1.5px solid #9aa3b2;border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>聊天室参考 Messenger 交互优化 PRD</h1>
+<p class="meta">2026-12-04 · Johnny</p>
+<p>原型：<a href="https://johnnybbwave.github.io/789/%E8%81%8A%E5%A4%A9%E5%AE%A4%E5%8F%82%E8%80%83Messenger%E4%BA%A4%E4%BA%92%E4%BC%98%E5%8C%96%E5%8E%9F%E5%9E%8B.html">聊天室参考 Messenger 交互优化原型</a></p>
+
+<h2>一、背景与目标</h2>
+<p>聊天室目前的交互比较简单。聊天室参考 Facebook Messenger 优化交互体验：消息菜单、表情、GIF 和贴图、输入栏、聊天背景，头部保持不变。</p>
+<table>
+<thead><tr><th>目标</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>体验统一</td><td>气泡、菜单、表情、输入栏参考 Messenger，用户上手即懂</td></tr>
+<tr><td>表达更丰富</td><td>表情回应、GIF、贴图、789 专属表情</td></tr>
+<tr><td>消息可控</td><td>回复、复制、多选删除，15 分钟内可对所有人撤回自己的消息</td></tr>
+<tr><td>个性化</td><td>聊天背景可自选，只对本人生效</td></tr>
+</tbody>
+</table>
+
+<h2>二、功能范围</h2>
+<p>包含四块功能。</p>
+<table>
+<thead><tr><th>模块</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>消息菜单</td><td>右键或长按消息弹出表情条、回复、复制、删除</td></tr>
+<tr><td>表情与 GIF</td><td>表情面板、789 专属表情、GIF 和贴图入口</td></tr>
+<tr><td>输入栏</td><td>「+」面板、随主题变化的发送键</td></tr>
+<tr><td>聊天背景</td><td>预设主题，只对本人生效</td></tr>
+</tbody>
+</table>
+
+<h3>参考 Messenger 的界面要点</h3>
+<ul><li>消息气泡：他人在左、自己在右，同一人连续发言合并头像和名称。</li></ul>
+
+<h3>消息菜单、表情与输入栏</h3>
+<table>
+<thead><tr><th>项</th><th>做法</th></tr></thead>
+<tbody>
+<tr><td>菜单入口</td><td>电脑端右键点击消息，手机端长按；直接点击消息不弹出菜单</td></tr>
+<tr><td>表情条</td><td>6 个固定表情：爱心、大笑、惊讶、哭泣、生气、点赞；末尾「+」展开底部表情面板</td></tr>
+<tr><td>表情面板</td><td>近期、789 表情、分类滚动、底部分类标签。「789 表情」代替 Messenger 的「Facebook 心情」分类，共 7 个（红包、庆祝、金币、四叶草、火、哭泣、祈祷），原型里用系统表情占位，正式图由设计提供，使用平台自有版权的素材</td></tr>
+<tr><td>表情显示</td><td>选中后在气泡右下角叠加表情。一人回应显示小圆形；多人回应合并成胶囊，最多显示 3 种表情（按人数从多到少）和总人数。点击圆形或胶囊，从底部弹出「Reactions」面板：顶部标签为 All 和各表情（带人数），下方列表显示头像、名字和表情；自己的那一行有「Tap to remove」，点击可取消自己的回应。自己回应过的消息，胶囊描边为浅蓝</td></tr>
+<tr><td>回复</td><td>保留。回复气泡里嵌一个引用框，框顶部显示被回复人的名字、原消息发送时间和向上箭头，框内显示原消息（文字或 GIF、贴图、图片），框下方是回复的文字。点引用框跳转到原消息并高亮</td></tr>
+<tr><td>复制</td><td>保留，文字消息复制文字，GIF、贴图、图片消息复制图片</td></tr>
+<tr><td>删除</td><td>见第 3.1 节</td></tr>
+<tr><td>GIF 和贴图</td><td>输入框内单独的 GIF 入口，面板含 GIFs、Stickers，点一张即发送</td></tr>
+<tr><td>「+」面板</td><td>点输入栏加号，从输入栏下方展开 Photos、Camera、Angpao，再点 × 收起。Angpao 入口保持现状，不改</td></tr>
+<tr><td>发送键</td><td>见第 3.2 节</td></tr>
+</tbody>
+</table>
+
+<h3>聊天背景</h3>
+<ul>
+<li>入口：右键点击聊天背景空白处，直接弹出主题页。</li>
+<li>选项：预设主题。</li>
+<li>范围：只对当前用户生效，不影响他人，也不影响红包入口位置和样式；主题页顶部提示「Only you can see this background」；气泡与文字颜色按背景明暗自动切换。</li>
+<li>预设主题只用平台自有或已授权图片，作为安装包内的资源随 App 发布，不需要后端支持。</li>
+</ul>
+
+<h2>三、交互细则</h2>
+<h3>3.1 删除</h3>
+<ol>
+<li>右键点击消息，菜单里点红色的 Delete，进入多选：每条消息左侧出现勾选圈，点击消息勾选或取消，底部显示已选数量、Cancel 和 Delete。</li>
+<li>点底部 Delete 弹出确认框。默认只有「Delete for me」：仅从自己这端删除，别人仍能看到。</li>
+<li>选中的全是自己发的、且发送不超过 15 分钟的消息时，多一个「Delete for everyone」：所有人看到的消息变成「You unsent a message」。</li>
+<li>超过 15 分钟、或选了别人的消息，只能 Delete for me。已撤回的消息不能再选中。撤回时限固定 15 分钟，不做后台配置。</li>
+<li>官方红包卡片和领取播报不出现此菜单。</li>
+</ol>
+
+<h3>3.2 发送键</h3>
+<p>输入框为空时，发送键显示当前聊天主题对应的图标，点一下直接发出该图标；输入文字后变成发送箭头，删光文字变回图标。空输入框按回车不发送图标。</p>
+<table>
+<thead><tr><th>主题</th><th>空输入框时的发送键图标</th></tr></thead>
+<tbody>
+<tr><td>Plain（默认）</td><td>👍</td></tr>
+<tr><td>Peach</td><td>🍑</td></tr>
+<tr><td>Mint</td><td>🍃</td></tr>
+<tr><td>Ocean</td><td>🌊</td></tr>
+<tr><td>Dusk</td><td>🌙</td></tr>
+<tr><td>Sunny</td><td>☀️</td></tr>
+</tbody>
+</table>
+<p>图标为原型里的占位，正式图标由设计确定。</p>
+
+<h2>四、验收标准</h2>
+<ul class="chk">
+<li>右键消息弹出表情条、回复、复制、删除；直接点击消息不弹出。</li>
+<li>回复气泡里嵌引用框（名字、原消息发送时间、原消息内容），点引用框跳转到原消息并高亮。</li>
+<li>文字消息复制文字，GIF、贴图、图片消息复制图片。</li>
+<li>Delete 进入多选，Delete for me 只在本人这端删除，其他人不受影响。</li>
+<li>选中的全是自己 15 分钟内发的消息时可选 Delete for everyone，所有人看到「You unsent a message」；超过 15 分钟或包含别人的消息时不显示这个选项。</li>
+<li>消息右下角显示表情回应：一人显示圆形，多人合并成胶囊（最多 3 种表情加总人数）。</li>
+<li>点圆形或胶囊弹出 Reactions 面板，可按表情筛选，自己的回应可点 Tap to remove 取消。</li>
+<li>表情面板包含近期、789 表情、分类标签。</li>
+<li>输入框内 GIF 入口可发送 GIF 和贴图。</li>
+<li>「+」面板从输入栏下方展开，再点收起。</li>
+<li>空输入框时发送键显示主题对应图标，输入文字后变发送箭头。</li>
+<li>右键点击聊天背景空白处弹出主题页；背景只对当前用户生效，不影响他人，顶部有提示。</li>
+</ul>
+</main>
+</body>
+</html>
