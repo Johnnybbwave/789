@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRD 回流用户恢复新用户或首充活动资格（789bingo / 789games）</title>
+<style>body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#303133;line-height:1.75;font-size:15px}h1{font-size:26px}h2{font-size:20px;margin-top:32px;border-bottom:1px solid #ebeef5;padding-bottom:6px}h3{font-size:16px;margin-top:22px}.d{color:#909399;font-size:13px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #dcdfe6;padding:8px 12px;text-align:left;vertical-align:top}th{background:#f5f7fa}a{color:#409eff}</style></head><body>
+<h1>PRD 回流用户恢复新用户或首充活动资格（789bingo / 789games）</h1>
+<p class="d">2026-12-10</p>
+<p>原型：<a href="https://johnnybbwave.github.io/789/%E5%9B%9E%E6%B5%81%E7%94%A8%E6%88%B7%E6%81%A2%E5%A4%8D%E6%96%B0%E7%94%A8%E6%88%B7%E6%88%96%E9%A6%96%E5%85%85%E6%B4%BB%E5%8A%A8%E8%B5%84%E6%A0%BC.html">可点击后台原型</a></p>
+<h2>1. 需求背景与目标</h2>
+<p>连续较长时间没有成功存款的用户，已经不再活跃，但由于他们早已不是新用户，无法参加「仅新用户可参加」的拉新类活动。本需求让这类用户在满足条件后重新获得这些活动的参与资格，用于召回。</p>
+<ul><li>适用站点：789bingo 和 789games 都做。</li><li>真实身份、注册时间和历史记录保持不变，只恢复活动参与资格。</li><li>每个活动独立配置，不做全局一刀切。</li></ul>
+<h2>2. 名词定义</h2>
+<table><thead><tr><th>名词</th><th>定义</th></tr></thead><tbody><tr><td>回流用户</td><td>连续 N 天没有成功存款的用户，恢复了指定新用户活动参与资格。N 在后台配置，默认 180 天</td></tr><tr><td>回流资格</td><td>让回流用户重新参加指定「仅新用户可参加」活动或首充活动的资格</td></tr><tr><td>回流首存</td><td>回流用户恢复资格后的再次存款。不算原始首存，也不算新客</td></tr><tr><td>从未存款用户</td><td>注册后从未成功存款的用户。不属于回流用户，不做重置，仍按注册时间判断新用户资格</td></tr></tbody></table>
+<h2>3. 范围</h2>
+<p><b>本期做</b></p>
+<ul><li>系统参数里的回流开关和回流用户定义。</li><li>3 个新用户活动增加「回流用户是否可参加」勾选。</li><li>上述活动的活动统计区分新用户和回流用户。</li><li>监控大盘展示回流用户的关键数据。</li></ul>
+<h2>4. 业务规则</h2>
+<ol><li>判定对象：连续 N 天没有成功存款的用户。N 取后台「回流用户定义」，默认 180。</li><li>判定时间：回流功能开启后，每日 00:00 判定一次。</li><li>修改天数：只影响之后的判定，已经获得回流资格的用户不受影响。</li><li>回流用户后续存款：不是原始首存，不是新客，不并入原有首存和新客统计。</li><li>从未存款用户：不在判定范围内。</li><li>总开关：默认关闭。点开关即生效，并写入操作日志。</li><li>是否可参加活动由各活动自己的勾选决定，默认不勾选。</li></ol>
+<h2>5. 后台功能</h2>
+<h3>5.1 系统管理 › 系统参数管理 › 注册登陆 › 用户其它参数</h3>
+<table><thead><tr><th>配置项</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td>回流功能总开关</td><td>开关</td><td>关闭</td><td>开启后每日 00:00 判定。点开关即生效，不需要保存按钮</td></tr><tr><td>回流用户定义：连续未成功存款天数</td><td>输入框 + 保存</td><td>180</td><td>调整只影响之后的判定</td></tr></tbody></table>
+<h3>5.2 活动中心 › 各活动配置页</h3>
+<p>在新输返活动、新用户转盘活动、新用户充值活动计划的配置页各增加一项：</p>
+<ul><li>项目名：回流用户是否可参加。</li><li>控件：勾选框「允许回流用户参加」，默认不勾选。</li><li>旁边有橙色感叹号，提示回流用户的定义在「系统管理 › 系统参数管理 › 用户其它参数」，当前天数直接读取后台配置值（例如「连续 180 天未成功存款」）。</li><li>新输返活动：当「是否首充」选「是」（限定首充）时，勾选后回流用户可以再次参加首充；不勾选则不可参加。</li></ul>
+<h3>5.3 活动中心 › 各活动统计页</h3>
+<ul><li>表格增加「用户类型」列，取值：新用户 / 回流用户。</li><li>增加筛选：用户类型（全部 / 新用户 / 回流用户），领取金额（最小 ~ 最大）。</li><li>汇总卡片：领取人数、领取金额合计、其中回流用户人数、其中回流用户金额。汇总随筛选结果变化。</li><li>费用口径：回流用户领取的金额单独统计，不重复计入原新用户费用。</li></ul>
+<h3>5.4 平台概况 › 监控大盘</h3>
+<p>在「资金与经营」里新增 2 张卡片，每张带「!」说明：</p>
+<ul><li>回流恢复人数：当日恢复回流资格的用户数。</li><li>回流首存金额：回流用户恢复资格后的再次存款金额，不并入原有充值金额等指标。</li></ul>
+<p>说明里的天数读取后台配置值。</p>
+</body></html>
