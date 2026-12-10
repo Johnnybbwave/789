@@ -1,95 +1,61 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>邀请好友活动 - SLOT指定游戏返水配置原型</title>
+<title>邀请好友活动 - Selected Games 返水原型</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f2f5;font:13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#303133}
 button{font:inherit;cursor:pointer}input{font:inherit}
 .top{background:#1a67b5;color:#fff;height:44px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.nav{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:14px;padding:5px 14px;margin-left:8px;font-size:12px}.nav.on{background:#fff;color:#1a67b5}
 .wrap{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
 .card{background:#fff;border:1px solid #ebeef5;border-radius:4px;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
-.tag{background:#2fa312;color:#fff;font-weight:600;padding:4px 10px;border-radius:3px}
+.tag{background:#2fa312;color:#fff;font-weight:600;padding:4px 10px;border-radius:3px}.mut{color:#606266;font-size:12px}
 .tw{overflow-x:auto;border:1px solid #ebeef5}table{border-collapse:collapse;width:100%;text-align:center}
 th{background:#f5f7fa;color:#606266;font-size:12px;padding:10px;font-weight:600}td{padding:12px;border-top:1px solid #ebeef5;white-space:nowrap}
-.fake{display:inline-block;width:54px;border:1px solid #dcdfe6;border-radius:3px;padding:6px 8px;text-align:left}
+.inp{width:70px;border:1px solid #c0c4cc;border-radius:3px;padding:6px 8px;background:#fff}.inp.bad{border-color:#c62828;background:#fdecea}.fake{display:inline-block;width:54px;border:1px solid #dcdfe6;border-radius:3px;padding:6px 8px;text-align:left}
 .hl{background:#f6faff;border-left:2px solid #e53935;border-right:2px solid #e53935}th.hl{background:#e8f1fd;color:#1a67b5}
-.badge{background:#e53935;color:#fff;border-radius:8px;padding:1px 6px;font-size:11px}
-.btn{background:#1a73e8;color:#fff;border:0;border-radius:3px;padding:8px 18px;min-height:36px}
-.btn2{background:#fff;border:1px solid #c0c4cc;border-radius:3px;padding:8px 18px;min-height:36px}
-.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:flex-start;padding:24px;overflow:auto}
-.mask.on{display:flex}.modal{background:#fff;border-radius:6px;width:100%;max-width:1180px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.btn{background:#1a73e8;color:#fff;border:0;border-radius:3px;padding:8px 18px;min-height:36px}.btn2{background:#fff;border:1px solid #c0c4cc;border-radius:3px;padding:8px 18px;min-height:36px}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:flex-start;padding:32px 24px;overflow:auto;z-index:9}.mask.on{display:flex}
+.modal{background:#fff;border-radius:6px;width:100%;max-width:640px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
 .mh{padding:10px 20px;border-bottom:1px solid #ebeef5;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
-.mb{display:flex;min-height:560px}.l{width:380px;flex:none;border-right:1px solid #ebeef5;padding:16px;display:flex;flex-direction:column;gap:10px}
-.r{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column;gap:10px}
-.mf{padding:12px 20px;border-top:1px solid #ebeef5;display:flex;justify-content:flex-end;align-items:center;gap:10px}
-.in{border:1px solid #c0c4cc;border-radius:3px;padding:8px 10px;width:100%}
-.chip{border-radius:14px;padding:5px 12px;font-size:12px;min-height:30px;border:1px solid #c0c4cc;background:#fff}.chip.on{background:#1a73e8;border-color:#1a73e8;color:#fff}
-.list{border:1px solid #ebeef5;border-radius:3px;height:380px;overflow-y:auto}
-.g{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #f2f3f5;min-height:44px;cursor:pointer}.g small,.mut{color:#606266;font-size:12px}
-.g input{width:16px;height:16px}
-.bar{display:flex;align-items:center;gap:8px;background:#f5f7fa;padding:8px 10px;border-radius:3px;flex-wrap:wrap;font-size:12px;color:#606266}
-.bar input{width:52px;border:1px solid #c0c4cc;border-radius:3px;padding:6px}
-.rt{border:1px solid #ebeef5;border-radius:3px;height:380px;overflow:auto}.rt th{position:sticky;top:0}.rt td{padding:6px 4px}
-.rt input{width:60px;border:1px solid #c0c4cc;border-radius:3px;padding:7px 6px;text-align:center}.rt input.bad{border-color:#c62828;background:#fdecea}
-.del{background:none;border:0;color:#c62828;min-height:32px}
-.nav{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:14px;padding:5px 14px;margin-left:8px;font-size:12px}.nav.on{background:#fff;color:#1a67b5}
+.mb{padding:16px 20px;display:flex;flex-direction:column;gap:10px}.mf{padding:12px 20px;border-top:1px solid #ebeef5;display:flex;justify-content:space-between;align-items:center}
+.in{border:1px solid #c0c4cc;border-radius:3px;padding:8px 10px;width:100%}.info{display:flex;gap:18px;flex-wrap:wrap;background:#f5f7fa;padding:10px 12px;border-radius:3px}
+.list{border:1px solid #ebeef5;border-radius:3px;max-height:340px;overflow-y:auto}.gh{background:#f5f7fa;padding:6px 12px;font-weight:600;color:#606266;font-size:12px}
+.g{display:flex;gap:12px;padding:9px 12px;border-top:1px solid #f2f3f5}.g i{font-style:normal;color:#909399;width:22px;text-align:right}
+.del{background:none;border:0;color:#606266;font-size:20px;min-width:44px;min-height:44px}
 .ph{width:390px;background:linear-gradient(180deg,#2c1048,#120620);color:#fff;padding:16px 14px 28px;display:flex;flex-direction:column;gap:14px;border-radius:24px;font-family:-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.3)}
-.ph button{font-family:inherit}.pc{border:1px solid #8a4fd0;border-radius:14px;overflow:hidden;background:#240d3d}.pr{display:grid;padding:13px 12px;border-top:1px solid #4a2a70;font-size:13px;align-items:center}
-.ph th{background:#4b2088;color:#e6d9f8}
+.pc{border:1px solid #8a4fd0;border-radius:14px;overflow:hidden;background:#240d3d}.pr{display:grid;padding:13px 12px;border-top:1px solid #4a2a70;font-size:13px;align-items:center}
 </style></head><body>
 <div class="top"><span>邀请好友活动 · 原型</span><span><button id="t1" class="nav on" onclick="view(1)">后台配置</button><button id="t2" class="nav" onclick="view(2)">用户端 Rates 页面</button></span></div>
 <div id="v2" style="display:none;justify-content:center;padding:20px 0 40px"><div id="phone" class="ph"></div></div>
 <div class="wrap" id="v1">
 <div class="card"><b>返佣计算方式</b><div style="color:#1a73e8">◉ 有效投注返水（按下级有效投注计算）</div><div class="mut">按下级有效投注额 × 游戏类型层级比例计算，次日结算</div></div>
 <div class="card"><div><span class="tag">有效投注返水配置（启用）</span> <span class="mut">次日结算</span></div>
-<div class="tw"><table style="min-width:1100px"><thead><tr><th>代理层级 \ 游戏类型</th><th>SLOT（默认）</th><th class="hl" style="width:230px">SLOT 指定游戏</th><th>CASINO</th><th>POKER</th><th>BINGO</th><th>ARCADE</th><th>FISHING</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div style="background:#fdf6ec;color:#b26a00;padding:8px 12px;font-size:12px;border-radius:3px">指定游戏的点数优先于 SLOT 默认点数；未配置的 SLOT 游戏仍按默认点数结算。保存后次日 00:00（UTC+8）生效；次日 00:00 起产生的投注按新配置计算，后天结算时才按最新配置。</div></div>
+<div class="tw"><table style="min-width:1100px"><thead><tr><th>代理层级 \ 游戏类型</th><th>SLOT（默认）</th><th class="hl" style="width:190px">SLOT Selected Games<div style="font-weight:400;margin-top:2px">已关联 <b id="hc"></b> 个游戏 · <a href="#" onclick="openM();return false" style="color:#1a67b5">查看名单</a></div></th><th>CASINO</th><th>POKER</th><th>BINGO</th><th>ARCADE</th><th>FISHING</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div style="background:#fdf6ec;color:#b26a00;padding:8px 12px;font-size:12px;border-radius:3px">结算时先判断游戏是否在「Selected Games」名单内：在名单内，按「SLOT Selected Games」列对应 Level 的点数结算；不在名单内，按 SLOT 默认点数。名单读取自「次日返水与投注奖励活动 > Selected Games」，只读；各 Level 的点数在这里配置。保存后次日 00:00（UTC+8）生效；次日 00:00 起产生的投注按新点数计算，后天结算时才按最新点数。</div>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px"><span id="err" style="color:#c62828;font-size:12px"></span><button class="btn" onclick="save()">保存</button></div></div></div>
 </div>
-<div id="toast" style="display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#e8f6e3;color:#2f6b1f;border:1px solid #c7e6bb;border-radius:4px;padding:12px 20px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:9">Saved successfully. The new rebate rates will take effect at 00:00 tomorrow (UTC+8).</div>
+<div id="toast" style="display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#e8f6e3;color:#2f6b1f;border:1px solid #c7e6bb;border-radius:4px;padding:12px 20px;box-shadow:0 4px 16px rgba(0,0,0,.15);z-index:20">Saved successfully. The new rebate rates will take effect at 00:00 tomorrow (UTC+8).</div>
 <div class="mask" id="mask"><div class="modal">
-<div class="mh">SLOT 指定游戏返水配置<button class="del" style="font-size:20px;color:#606266;min-width:44px;min-height:44px" onclick="closeM()" aria-label="关闭">×</button></div>
-<div class="mb"><div class="l"><b>① 搜索并选择游戏</b>
-<label class="mut">搜索游戏<input id="q" class="in" placeholder="游戏名称 / 游戏ID / 厂商" oninput="Q=this.value;drawL()"></label>
-<div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-<div class="mut" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><span id="rc"></span> · <span id="sc"></span></span><button id="all" class="btn2" style="padding:4px 12px;min-height:32px;font-size:12px;color:#1a67b5;border-color:#1a67b5" onclick="toggleAll()"></button></div>
-<div class="list" id="list"></div></div>
-<div class="r"><b>② 设置各层级返水点数（%）</b>
-<div class="bar">批量设置 <span id="batch"></span><button class="btn2" style="padding:4px 12px;min-height:32px;color:#1a67b5;border-color:#1a67b5;font-size:12px" onclick="applyAll()">应用到全部已选游戏</button></div>
-<div class="rt"><table style="min-width:640px"><thead><tr><th style="text-align:left">游戏</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Level 4</th><th>Level 5</th><th>操作</th></tr></thead><tbody id="sel"></tbody></table><div id="empty" class="mut" style="padding:60px;text-align:center">请先在左侧搜索并勾选游戏</div></div>
-<div class="mut">点数范围 0–100，最多 2 位小数；未填写或超范围的格子会标红，无法保存。</div></div></div>
-<div class="mf"><span id="err" style="color:#c62828;font-size:12px"></span><button class="btn2" onclick="closeM()">取消</button><button class="btn" onclick="save()">保存</button></div>
+<div class="mh">Selected Games 名单（只读）<button class="del" onclick="closeM()" aria-label="关闭">×</button></div>
+<div class="mb"><div class="info"><span>组名：<b>facai</b></span><span>类型：<b>Slot</b></span><span>已关联：<b id="cnt"></b> 个游戏</span></div>
+<input class="in" placeholder="在名单中搜索游戏名称" oninput="Q=this.value;drawL()">
+<div class="list" id="list"></div>
+<div class="mut">名单读取自「次日返水与投注奖励活动」，只读，顺序与那边的排序一致。此处为示例数据。</div></div>
+<div class="mf"><span class="mut">需要修改？前往「次日返水与投注奖励活动 > Selected Games 配置」</span><button class="btn2" onclick="closeM()">关闭</button></div>
 </div></div>
 <script>
-const ALL=[['pg001','Fortune Tiger','PG'],['pg002','Fortune Ox','PG'],['pg003','Fortune Rabbit','PG'],['pg004','Mahjong Ways','PG'],['pg005','Wild Bounty Showdown','PG'],['pp001','Gates of Olympus','Pragmatic Play'],['pp002','Sweet Bonanza','Pragmatic Play'],['pp003','Sugar Rush','Pragmatic Play'],['pp004','The Dog House','Pragmatic Play'],['pp005','Big Bass Bonanza','Pragmatic Play'],['jl001','Super Ace','JILI'],['jl002','Fortune Gems','JILI'],['jl003','Golden Empire','JILI'],['jl004','Crazy 777','JILI'],['jl005','Money Coming','JILI'],['jd001','Lucky Neko','JDB'],['jd002','Dragon Gold','JDB'],['jd003','Mega Rich','JDB']];
-const PROV=['全部','PG','Pragmatic Play','JILI','JDB'],SLOT=['0.7','0.2','0.1','0','0'];
-const OTH=[['0.3','0.8','0.3','0.3','0.3'],['0.1','0.2','0.1','0.1','0.1'],['0.05','0.1','0.05','0.05','0.05'],['0','0','0','0','0'],['0','0','0','0','0']];
-let Q='',P='全部',sel=[],saved=[],batch=SLOT.slice(),showErr=false,exp=false;
-const $=id=>document.getElementById(id),ok=v=>/^\d{1,3}(\.\d{1,2})?$/.test(String(v).trim())&&+v>=0&&+v<=100;
-function main(){$('rows').innerHTML=OTH.map((o,i)=>`<tr><td>Level ${i+1}</td><td><span class="fake">${SLOT[i]}</span> %</td><td class="hl">${i?(saved.length?'':'<span class="mut">—</span>'):`<button class="btn" onclick="openM()">配置指定游戏</button><div class="mut" style="margin-top:6px">${saved.length?'已配 '+saved.length+' 个游戏':'未配置'}</div>`}<div style="display:flex;flex-direction:column;gap:4px;margin-top:8px;${exp?'max-height:220px;overflow-y:auto':''}">${(exp?saved:saved.slice(0,2)).map(g=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;background:#fff;border:1px solid #c9dcf5;border-radius:3px;padding:4px 8px;text-align:left"><span>${g.n}</span><b style="color:#1a67b5">${g.r[i]}%</b></div>`).join('')}</div>${saved.length>2?`<button class="del" style="color:#1a67b5;font-size:12px" onclick="exp=!exp;main()">${exp?'收起 ▲':'展开全部 '+saved.length+' 个 ▼'}</button>`:''}</td>${o.map(v=>`<td><span class="fake">${v}</span> %</td>`).join('')}</tr>`).join('')}
-function openM(){sel=saved.map(s=>({...s,r:s.r.slice()}));showErr=false;$('mask').classList.add('on');draw()}
-function closeM(){$('mask').classList.remove('on')}
-function draw(){drawL();drawR()}
-function drawL(){$('chips').innerHTML=PROV.map(p=>`<button class="chip ${p==P?'on':''}" onclick="P='${p}';drawL()">${p}</button>`).join('');
-const q=Q.trim().toLowerCase(),f=ALL.filter(g=>(P=='全部'||g[2]==P)&&(!q||g.join(' ').toLowerCase().includes(q)));
-window.F=f;const all=f.length>0&&f.every(g=>sel.find(s=>s.id==g[0]));$('all').textContent=all?'取消全选':'全选当前结果';$('rc').textContent='共 '+f.length+' 个游戏';$('sc').textContent='已选 '+sel.length+' 个';
-$('list').innerHTML=f.map(g=>`<label class="g"><input type="checkbox" ${sel.find(s=>s.id==g[0])?'checked':''} onchange="tog('${g[0]}')"><span>${g[1]}<br><small>${g[0]} · ${g[2]}</small></span></label>`).join('')||'<div class="mut" style="padding:30px;text-align:center">没有匹配的游戏</div>'}
-function toggleAll(){const f=window.F||[],all=f.length>0&&f.every(g=>sel.find(s=>s.id==g[0]));
-if(all)sel=sel.filter(s=>!f.some(g=>g[0]==s.id));else f.forEach(g=>{if(!sel.find(s=>s.id==g[0]))sel.push({id:g[0],n:g[1],p:g[2],r:SLOT.slice()})});draw()}
-function tog(id){const i=sel.findIndex(s=>s.id==id);if(i>=0)sel.splice(i,1);else{const g=ALL.find(x=>x[0]==id);sel.push({id,n:g[1],p:g[2],r:SLOT.slice()})}draw()}
-function drawR(){$('batch').innerHTML=batch.map((v,i)=>`L${i+1} <input value="${v}" oninput="batch[${i}]=this.value"> `).join('');
-$('empty').style.display=sel.length?'none':'block';
-$('sel').innerHTML=sel.map((s,si)=>`<tr><td style="text-align:left;padding:6px 9px">${s.n}<br><small class="mut">${s.p}</small></td>${s.r.map((v,ci)=>`<td><input class="${ok(v)?'':'bad'}" value="${v}" oninput="sel[${si}].r[${ci}]=this.value;this.className=ok(this.value)?'':'bad';chk()"></td>`).join('')}<td><button class="del" onclick="sel.splice(${si},1);draw()">移除</button></td></tr>`).join('');chk()}
-function chk(){const bad=sel.some(s=>s.r.some(v=>!ok(v)));$('err').textContent=showErr&&bad?'存在未填写或超出范围的点数，请检查标红的格子':''}
-function applyAll(){sel.forEach(s=>s.r=batch.slice());drawR()}
-function save(){if(sel.some(s=>s.r.some(v=>!ok(v)))){showErr=true;chk();return}saved=sel;closeM();main();const t=$('toast');t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',4000)}
-main();
-const TY=['Slot','Casino','Poker','Bingo','Arcade','Fishing'],RT=[[0.7,0.3,0.8,0.3,0.3,0.3],[0.2,0.1,0.2,0.1,0.1,0.1],[0.1,0.05,0.1,0.05,0.05,0.05]];
-const SAMPLE=[['Super Ace','JILI',['1','0.4','0.2']],['Fortune Tiger','PG',['0.9','0.3','0.1']],['Gates of Olympus','Pragmatic Play',['0.9','0.3','0.2']],['Fortune Gems','JILI',['0.8','0.3','0.15']],['Mahjong Ways','PG',['0.7','0.2','0.1']],['Sweet Bonanza','Pragmatic Play',['0.5','0.2','0.1']],['Lucky Neko','JDB',['0','0','0']]];
-let LV=0,PEXP=false;
+const GAMES=['CHINESE NEW YEAR MOREWAYS','CHINESE NEW YEAR 2','SUGAR BANG BANG2-1','LUCKY FORTUNES','NIGHT MARKET 2','ZEUS','LUCKY FORTUNES 3x3','TREASURE RAIDERS','EGYPT BONANZA','LIGHTNING BOMB','CIRCUS DOZER','FA CHAI DOZER','TOWER','LUCKY 9','FORTUNE GODDESS','CHINESE NEW YEAR','GOLDEN GENIE','NIGHT MARKET'],PROV='FC Gaming';
+const SLOT=['0.8','0.2','0.1','0','0'],OTH=[['0.3','0.8','0.3','0.3','0.3'],['0.1','0.2','0.1','0.1','0.1'],['0.05','0.1','0.05','0.05','0.05'],['0','0','0','0','0'],['0','0','0','0','0']];
+let Q='',LV=0,PEXP=false,SEL=['0.6','0.1','0.05','0','0'],DRAFT=SEL.slice();const $=id=>document.getElementById(id);
+function main(){$('hc').textContent=GAMES.length;$('rows').innerHTML=OTH.map((o,i)=>`<tr><td>Level ${i+1}</td><td><span class="fake">${SLOT[i]}</span> %</td><td class="hl"><input class="inp" value="${DRAFT[i]}" oninput="DRAFT[${i}]=this.value;this.className=ok(this.value)?'inp':'inp bad';$('err').textContent=''"> %</td>${o.map(v=>`<td><span class="fake">${v}</span> %</td>`).join('')}</tr>`).join('')}
+const ok=v=>/^\d{1,3}(\.\d{1,2})?$/.test(String(v).trim())&&+v>=0&&+v<=100;
+function save(){if(DRAFT.some(v=>!ok(v))){$('err').textContent='存在未填写或超出范围的点数，请检查标红的格子';main();return}SEL=DRAFT.slice();const t=$('toast');t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',4000)}
+function openM(){Q='';$('mask').classList.add('on');drawL()}function closeM(){$('mask').classList.remove('on')}
+function drawL(){const q=Q.trim().toLowerCase(),f=GAMES.map((n,i)=>[i+1,n]).filter(g=>!q||g[1].toLowerCase().includes(q));$('cnt').textContent=GAMES.length;
+$('list').innerHTML=f.length?`<div class="gh">${PROV} · ${f.length}</div>`+f.map(g=>`<div class="g"><i>${g[0]}</i><span>${g[1]}</span></div>`).join(''):'<div class="mut" style="padding:30px;text-align:center">没有匹配的游戏</div>'}
 function view(n){$('v1').style.display=n==1?'flex':'none';$('v2').style.display=n==2?'flex':'none';$('t1').className='nav'+(n==1?' on':'');$('t2').className='nav'+(n==2?' on':'');if(n==2)phone()}
-function phone(){const slot=RT[LV][0];
-const src=saved.length?saved.map(g=>({n:g.n,p:g.p,r:+g.r[LV]})):SAMPLE.map(g=>({n:g[0],p:g[1],r:+g[2][LV]}));
-const all=src.filter(g=>g.r>0).sort((a,b)=>b.r-a.r),shown=PEXP?all:all.slice(0,5);
-const hd='background:#4b2088;padding:10px 12px;font-size:12px;font-weight:700;color:#e6d9f8';
+const TY=['Slot','Casino','Poker','Bingo','Arcade','Fishing'],RT=[[0.8,0.3,0.8,0.3,0.3,0.3],[0.2,0.1,0.2,0.1,0.1,0.1],[0.1,0.05,0.1,0.05,0.05,0.05]];
+function phone(){const slot=RT[LV][0],rate=SEL[LV],shown=PEXP?GAMES:GAMES.slice(0,5),hd='background:#4b2088;padding:10px 12px;font-size:12px;font-weight:700;color:#e6d9f8';
 $('phone').innerHTML=`<div style="text-align:center;font-size:18px;font-weight:700;padding:8px 0">My Agency</div>
 <div style="display:flex;background:#4b2088;border-radius:28px;padding:4px;border:1px solid #8a4fd0"><span style="flex:1;text-align:center;padding:10px 0;color:#d2bff0">Overview</span><span style="flex:1;text-align:center;padding:10px 0;background:#7a3fd0;border-radius:24px;border:1px solid #fff;font-weight:700">Rates</span><span style="flex:1;text-align:center;padding:10px 0;color:#d2bff0">Referral</span></div>
 <div class="pc"><div style="background:#6a32b0;text-align:center;padding:12px;font-weight:700">Rebate Rates By Game · Level ${LV+1}</div>
@@ -97,9 +63,10 @@ $('phone').innerHTML=`<div style="text-align:center;font-size:18px;font-weight:7
 <div class="pr" style="grid-template-columns:1.3fr 1fr .8fr 1fr;${hd}"><span>Game</span><span style="text-align:right">Valid Bet</span><span style="text-align:center">Rate</span><span style="text-align:right">Commission</span></div>
 ${TY.map((n,i)=>`<div class="pr" style="grid-template-columns:1.3fr 1fr .8fr 1fr"><b>${n}</b><span style="text-align:right">₱0</span><span style="text-align:center;color:#f5c76a;font-weight:600">${RT[LV][i]}%</span><span style="text-align:right;color:#3ddc97;font-weight:700">₱0</span></div>`).join('')}</div>
 <div style="text-align:center;font-size:11px;color:#d2bff0">Commission = downline valid bet × game rate for your level</div>
-${all.length?`<div class="pc" style="border-color:#f5c76a"><div style="background:linear-gradient(90deg,#6a32b0,#8a3fc0);padding:12px;text-align:center"><b>Slot Special Games · Level ${LV+1}</b><div style="font-size:11px;color:#f1e3ff;margin-top:2px">These games use their own rate instead of the Slot rate (${slot}%)</div></div>
+${+rate>0?`<div class="pc" style="border-color:#f5c76a"><div style="background:linear-gradient(90deg,#6a32b0,#8a3fc0);padding:12px;text-align:center"><b>Selected Games</b><div style="font-size:11px;color:#f1e3ff;margin-top:2px">These games use the Selected Games rate (${rate}%) instead of the Slot rate (${slot}%)</div></div>
 <div class="pr" style="grid-template-columns:1.5fr 1fr .8fr 1fr;${hd}"><span>Game</span><span style="text-align:right">Valid Bet</span><span style="text-align:center">Rate</span><span style="text-align:right">Commission</span></div>
-${shown.map(g=>`<div class="pr" style="grid-template-columns:1.5fr 1fr .8fr 1fr"><span><b>${g.n}</b><span style="display:block;font-size:11px;color:#cbb6ea">${g.p}</span></span><span style="text-align:right">₱0</span><span style="text-align:center;font-weight:700;color:${g.r>slot?'#ffd36b':g.r<slot?'#b9a6d6':'#f5c76a'}">${g.r}%</span><span style="text-align:right;color:#3ddc97;font-weight:700">₱0</span></div>`).join('')}
-${all.length>5?`<button onclick="PEXP=!PEXP;phone()" style="width:100%;background:none;border:0;border-top:1px solid #4a2a70;color:#f5c76a;font-weight:600;padding:12px;min-height:44px">${PEXP?'Collapse ▲':'View all '+all.length+' games ▼'}</button>`:''}</div>
-<div style="text-align:center;font-size:11px;color:#d2bff0">Special games use their own rate. Other Slot games use the Slot rate above.</div>`:''}`}
+${shown.map(n=>`<div class="pr" style="grid-template-columns:1.5fr 1fr .8fr 1fr"><span style="overflow-wrap:anywhere"><b>${n}</b><span style="display:block;font-size:11px;color:#cbb6ea">${PROV}</span></span><span style="text-align:right">₱0</span><span style="text-align:center;font-weight:700;color:#ffd36b">${rate}%</span><span style="text-align:right;color:#3ddc97;font-weight:700">₱0</span></div>`).join('')}
+${GAMES.length>5?`<button onclick="PEXP=!PEXP;phone()" style="width:100%;background:none;border:0;border-top:1px solid #4a2a70;color:#f5c76a;font-weight:600;padding:12px;min-height:44px">${PEXP?'Collapse ▲':'View all '+GAMES.length+' games ▼'}</button>`:''}</div>
+<div style="text-align:center;font-size:11px;color:#d2bff0">Selected games use their own rate. Other Slot games use the Slot rate above.</div>`:''}`}
+main();
 </script></body></html>
