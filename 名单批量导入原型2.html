@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邀请好友活动 - 名单列表与批量导入原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F4F6;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;font-size:13px;color:#303133}
+button,input,select{font-family:inherit;font-size:13px}button{cursor:pointer}
+.top{height:44px;background:#1C6A7C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.env{background:#F2A33A;color:#fff;border-radius:4px;padding:2px 8px;font-weight:600;margin-left:10px}
+.lay{display:flex;min-height:calc(100vh - 44px)}.side{width:180px;background:#E3EFE9;flex:none;padding:8px 0}
+.side div{padding:10px 20px;color:#444}.side .on{background:#1A8576;color:#fff;font-weight:600}
+.main{flex:1;min-width:0;padding:10px 12px}.crumb{color:#606266;margin:2px 0 10px}
+.card{background:#fff;border:1px solid #E4E7ED;border-radius:3px}
+.tabs{display:flex;border-bottom:1px solid #E4E7ED}.tab{padding:12px 20px;color:#606266;font-size:14px;border-bottom:2px solid transparent}.tab.on{color:#1A8576;font-weight:600;border-bottom-color:#1A8576;background:#F7FBFA}
+.body{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+h4{margin:0;font-size:14px}
+.info{background:#F4F4F5;color:#606266;border-radius:3px;padding:10px 14px;line-height:1.6}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+input.t,select.t{height:32px;border:1px solid #DCDFE6;border-radius:3px;padding:0 10px;background:#fff}
+input.t:focus-visible,select.t:focus-visible,button:focus-visible{outline:2px solid #7FC4B8;outline-offset:1px}
+.btn{height:32px;padding:0 14px;border:1px solid #DCDFE6;background:#fff;border-radius:3px;color:#303133}
+.btn.p{background:#1A8576;border-color:#1A8576;color:#fff}.btn.p:hover{background:#17766a}.btn.o{border-color:#1A8576;color:#1A8576}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #EBEEF5;padding:10px 8px;text-align:center}th{background:#FAFAFA;color:#606266}
+tr.sel td{background:#F0F9F6}
+a.l{color:#1A8576;cursor:pointer;font-weight:600;margin:0 6px}a.r{color:#F56C6C;cursor:pointer;margin:0 6px}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding-top:40px;overflow:auto;z-index:9}
+.modal{background:#fff;border-radius:4px;width:880px;max-width:94vw;padding:20px 24px;margin-bottom:40px}
+.modal.sm{width:520px}
+.modal h3{margin:0 0 14px;font-size:16px;font-weight:500}.x{float:right;cursor:pointer;color:#909399;font-size:18px}
+.steps{display:flex;gap:8px;margin:6px 0 14px}.st{flex:1;padding:8px 10px;border-radius:3px;background:#F4F4F5;color:#909399}.st.on{background:#E3F3EF;color:#1A8576;font-weight:600}.st.done{background:#EAF6EE;color:#2E8B57}
+.warn{background:#FDF6EC;border:1px solid #FAECD8;color:#B26A00;border-radius:3px;padding:8px 12px;line-height:1.6}
+.drop{border:1.5px dashed #B9C2CF;border-radius:6px;padding:26px;text-align:center;color:#606266;background:#FAFBFC}.drop.hv{border-color:#1A8576;background:#F0F9F6}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px}.bad{background:#FEECEC;color:#C62828}.new{background:#E6F1FB;color:#185FA5}.upd{background:#FEF3C7;color:#92400E}.gr{background:#E3F3EF;color:#1A8576}
+.sum{display:flex;gap:12px}.sum div{flex:1;border:1px solid #E4E7ED;border-radius:4px;padding:12px;text-align:center}.sum b{display:block;font-size:24px;margin-top:4px}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.hide{display:none!important}.toast{position:fixed;right:24px;bottom:24px;background:#303133;color:#fff;padding:10px 18px;border-radius:4px;opacity:0;transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1}
+.sc{max-height:280px;overflow:auto;border:1px solid #EBEEF5}.err{color:#C62828;font-size:12px;margin-top:4px}
+.box{border:1px solid #E4E7ED;border-radius:4px;padding:12px;margin:8px 0}
+input.n{width:70px;height:30px;border:1px solid #DCDFE6;border-radius:3px;text-align:center}input.n.e{border-color:#F56C6C;background:#FEF0F0}
+</style></head><body>
+<div class="top"><div>当前时间: 2026/12/12 16:09 +08:00 <span class="env">QA环境</span></div><div>简体中文 &nbsp; bd_johnny</div></div>
+<div class="lay"><div class="side"><div>返水活动</div><div>输返活动</div><div>每日首充活动</div><div>新用户首充活动</div><div class="on">邀请好友活动</div><div>签到活动</div><div>流水闯关活动</div></div>
+<div class="main"><div class="crumb">位置 &gt; 活动中心 &gt; 邀请好友活动</div>
+<div class="card"><div class="tabs"><div class="tab">活动配置</div><div class="tab">活动统计</div><div class="tab on">返佣名单配置</div></div>
+<div class="body">
+<div class="info">名单用户作为下线时，他的 1~5 级上级从他身上拿返佣按这里的比例算，按「层级 × 游戏类型」分别配置，每格不能超过全局同一格；不影响他自己作为上线拿的佣金。保存当天整天生效（GMT+8），已结算的日期不重算。只在返佣模式为「有效投注」时生效。<br>比例按「名单列表」配置：列表内的会员统一生效；会员也可单独配置，单独配置优先于列表配置，列表和会员都未配置时走全局。</div>
+
+<div class="bar"><h4>名单列表</h4><span class="sp"></span><button class="btn" id="newList">＋ 新建列表</button><button class="btn o" id="openImp">批量导入</button><button class="btn p" id="addOne">＋ 添加返佣名单用户</button></div>
+<table><thead><tr><th>列表名称</th><th>会员数</th><th>列表比例</th><th>创建时间</th><th>操作人</th><th>操作</th></tr></thead><tbody id="lt"></tbody></table>
+
+<div class="bar" style="margin-top:6px"><h4>会员明细</h4><select class="t" id="lf"></select><input class="t" id="q" placeholder="会员ID / 会员名" style="width:200px"><button class="btn" id="refresh">刷新</button><span class="sp"></span><span id="cnt" style="color:#606266"></span></div>
+<table><thead><tr><th>会员ID</th><th>会员名</th><th>所属列表</th><th>上级返佣比例</th><th>备注</th><th>操作人</th><th>最后修改时间</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
+</div></div></div></div>
+
+<div class="mask hide" id="mImp"><div class="modal">
+<span class="x" data-close="mImp">×</span><h3>批量导入名单用户</h3><div class="steps" id="steps"></div>
+<div id="s1">
+ <div class="box"><b>导入到列表：</b> <select class="t" id="oldSel" style="width:280px"></select>
+  <div style="color:#909399;margin-top:8px">需要新列表？先在名单页点「新建列表」。列表比例在导入后配置，列表内会员统一生效。</div></div>
+ <div class="bar" style="margin-bottom:12px"><button class="btn o" id="tpl">下载模板</button><span style="color:#909399">模板列：会员ID、手机号、会员名、备注（不含比例）</span></div>
+ <label class="drop" id="drop" style="display:block;cursor:pointer"><div style="font-size:15px;margin-bottom:6px">点击选择文件，或把文件拖到这里</div><div style="color:#909399">支持 .xlsx / .csv，单次最多 1000 行、2MB<br>会员ID、手机号、会员名三选一即可，同时填写时优先会员ID，其次手机号</div><input type="file" id="file" accept=".xlsx,.csv" class="hide"><div id="fname" style="margin-top:10px;color:#1A8576"></div></label>
+ <div style="margin:10px 0;color:#606266">已在任一名单列表里的会员：跳过，不改其已有的列表和比例；备注有填写时更新备注。</div>
+ <div style="color:#909399">没有文件？<a class="l" id="demo" style="margin:0">使用示例文件体验流程</a></div>
+</div>
+<div id="s2" class="hide">
+ <div class="sum"><div>目标列表<b id="tgName" style="font-size:16px"></b></div><div>将新增 <b id="nNew" style="color:#185FA5"></b></div><div>已在名单（跳过） <b id="nSkip"></b></div><div>校验失败 <b id="nBad" style="color:#C62828"></b></div></div>
+ <div class="bar" style="margin:12px 0"><label><input type="checkbox" id="onlyBad"> 只看失败行</label><span class="sp"></span><span style="color:#909399">失败行不会导入，不影响其他行</span></div>
+ <div class="sc"><table><thead><tr><th>行号</th><th>会员ID</th><th>手机号</th><th>会员名</th><th>备注</th><th>结果</th></tr></thead><tbody id="pv"></tbody></table></div>
+ <div class="foot"><button class="btn" id="back">上一步</button><button class="btn p" id="go">确认导入 <span id="goN"></span> 个会员</button></div>
+</div>
+<div id="s3" class="hide">
+ <div class="sum"><div>新增成功 <b id="rOk" style="color:#2E7D32"></b></div><div>跳过 <b id="rSkip"></b></div><div>失败 <b id="rBad" style="color:#C62828"></b></div></div>
+ <div class="warn" style="margin:12px 0" id="rTip"></div>
+ <div class="foot"><button class="btn o" id="dlFail">下载失败明细</button><button class="btn" id="toCfg">去配置列表比例</button><button class="btn p" id="done">完成</button></div>
+</div></div></div>
+
+<div class="mask hide" id="mNew"><div class="modal sm"><span class="x" data-close="mNew">×</span><h3>新建名单列表</h3>
+ <div>列表名称：<input class="t" id="nn" maxlength="20" placeholder="必填，20 字以内，不能重名" style="width:300px"><div class="err hide" id="nnErr"></div></div>
+ <div class="foot"><button class="btn" data-close="mNew">取消</button><button class="btn p" id="nnOk">创建</button></div></div></div>
+
+<div class="mask hide" id="mCfg"><div class="modal"><span class="x" data-close="mCfg">×</span><h3>编辑列表比例：<span id="cfgName"></span></h3>
+ <div class="info" style="margin-bottom:8px">上级返佣比例（有效投注）。不填 = 走全局同一格（灰色为全局比例，也是上限）；填 0 = 不返。列表内未单独配置的会员统一按此生效。</div>
+ <table id="mx"></table><div class="err hide" id="cfgErr"></div>
+ <div class="foot"><button class="btn" data-close="mCfg">取消</button><button class="btn p" id="cfgOk">保存</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var GT=['SLOT','CASINO','POKER','BINGO','ARCADE','FISHING'];
+var GLOBAL=[[1,0.3,0.8,0.3,0.3,0.3],[1.2,0.1,0.2,0.1,0.1,0.1],[1.3,0.05,0.1,0.05,0.05,0.05],[0,0,0,0,0,0],[0,0,0,0,0,0]];
+var lists=[{id:1,name:'历史名单',cfg:null,time:'2026-12-08',op:'xz_henny'}],nid=2;
+var members=[['992109551','Playergjbwd2039',6,'2026-12-08 15:36:58'],['992109552','Playertphfu5947',6,'2026-12-08 15:37:20'],['992109557','Playerdtx230549',6,'2026-12-08 15:35:50'],['992109559','Playerdbgzj7747',6,'2026-12-08 15:36:32'],['992109571','Player6qq6f1459',6,'2026-12-08 16:24:56'],['992109577','Playerh578s9657',6,'2026-12-08 16:28:23'],['992109581','Player62h4t2787',1,'2026-12-08 16:44:57']].map(function(x){return{id:x[0],name:x[1],list:1,own:x[2],time:x[3],op:'xz_henny',rm:''}});
+var DEMO=[['992109551','','','测试1',''],['','','Player_new01','',''],['992109999','','','','会员不存在'],['','','Player_new01','','文件内重复（与第 2 行相同）'],['','09171234567','','',''],['','09990000000','','','手机号不存在'],['','','','','会员ID、手机号、会员名不能都为空'],['','','Player_new05','VIP 代理',''],['','','Player_new06','','']];
+var pass=[],fail=[],filter='all',cfgId=0;
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},2000)}
+function listOf(id){return lists.filter(function(l){return l.id===id})[0]}
+function cells(c){var n=0;if(c)c.forEach(function(r){r.forEach(function(v){if(v!==''&&v!=null)n++})});return n}
+function mask(p){return p.length>7?p.slice(0,4)+'***'+p.slice(-4):p}
+function exists(r){return members.some(function(m){return (r.id&&m.id===r.id)||(r.name&&m.name===r.name)})}
+function nameOk(n,errEl){n=n.trim();var e='';if(!n)e='请填写列表名称';else if(lists.some(function(l){return l.name===n}))e='列表名称已存在';errEl.textContent=e;errEl.classList.toggle('hide',!e);return e?null:n}
+function draw(){
+ $('lt').innerHTML=lists.map(function(l){var c=cells(l.cfg),cnt=members.filter(function(m){return m.list===l.id}).length;
+  return '<tr class="'+(filter==l.id?'sel':'')+'"><td><b>'+l.name+'</b></td><td>'+cnt+'</td><td>'+(c?'<span class="tag gr">已配置 '+c+' 格</span>':'<span style="color:#909399">未配置（走全局）</span>')+'</td><td>'+l.time+'</td><td>'+l.op+'</td><td><a class="l" data-v="'+l.id+'">查看成员</a><a class="l" data-c="'+l.id+'">编辑比例</a><a class="l" data-i="'+l.id+'">导入成员</a></td></tr>'}).join('');
+ var sel=$('lf');sel.innerHTML='<option value="all">全部列表</option>'+lists.map(function(l){return '<option value="'+l.id+'">'+l.name+'</option>'}).join('');sel.value=filter;
+ var k=$('q').value.trim().toLowerCase();
+ var r=members.filter(function(m){return (filter==='all'||m.list==filter)&&(!k||m.id.indexOf(k)>=0||m.name.toLowerCase().indexOf(k)>=0)});
+ $('tb').innerHTML=r.map(function(m){var l=listOf(m.list),lc=cells(l.cfg);
+  var rt=m.own?'单独配置 '+m.own+' 格':(lc?'跟随列表（'+lc+' 格）':'未配置（走全局）');
+  return '<tr><td>'+m.id+'</td><td>'+m.name+'</td><td>'+l.name+'</td><td>'+rt+'</td><td>'+(m.rm||'')+'</td><td>'+m.op+'</td><td>'+m.time+'</td><td><a class="l" data-e="1">编辑</a><a class="l" data-e="1">修改记录</a><a class="r" data-e="1">移出</a></td></tr>'}).join('');
+ $('cnt').textContent='共 '+r.length+' 条';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(a){a.onclick=function(){filter=a.dataset.v;draw()}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(a){a.onclick=function(){openCfg(+a.dataset.c)}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(a){a.onclick=function(){openImp(+a.dataset.i)}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-e]'),function(a){a.onclick=function(){toast('原型：沿用现有的会员单独编辑 / 修改记录 / 移出')}});
+}
+$('lf').onchange=function(){filter=$('lf').value;draw()};$('q').oninput=draw;$('refresh').onclick=function(){draw();toast('已刷新')};
+Array.prototype.forEach.call(document.querySelectorAll('[data-close]'),function(a){a.onclick=function(){$(a.dataset.close).classList.add('hide')}});
+$('addOne').onclick=function(){toast('原型：沿用现有「添加返佣名单用户」弹窗（新增「所属列表」选择）')};
+/* new list */
+$('newList').onclick=function(){$('nn').value='';$('nnErr').classList.add('hide');$('mNew').classList.remove('hide')};
+$('nnOk').onclick=function(){var n=nameOk($('nn').value,$('nnErr'));if(!n)return;lists.push({id:nid++,name:n,cfg:null,time:'2026-12-12',op:'bd_johnny'});$('mNew').classList.add('hide');draw();toast('已创建列表「'+n+'」，可点「编辑比例」配置')};
+/* cfg */
+function openCfg(id){cfgId=id;var l=listOf(id);$('cfgName').textContent=l.name;
+ var h='<tr><th>代理层级 \\ 游戏类型</th>'+GT.map(function(g){return '<th>'+g+'</th>'}).join('')+'</tr>';
+ for(var i=0;i<5;i++){h+='<tr><td>Level '+(i+1)+'</td>';for(var j=0;j<6;j++){var v=l.cfg&&l.cfg[i][j]!==''?l.cfg[i][j]:'';h+='<td><input class="n" data-i="'+i+'" data-j="'+j+'" value="'+v+'" placeholder="'+GLOBAL[i][j]+'"></td>'}h+='</tr>'}
+ $('mx').innerHTML=h;$('cfgErr').classList.add('hide');$('mCfg').classList.remove('hide')}
+$('cfgOk').onclick=function(){var arr=[[],[],[],[],[]],err='';Array.prototype.forEach.call($('mx').querySelectorAll('input'),function(inp){var i=+inp.dataset.i,j=+inp.dataset.j,v=inp.value.trim();inp.classList.remove('e');
+  if(v===''){arr[i][j]='';return}var n=Number(v);var bad=isNaN(n)||n<0?'不是有效数字':(n>GLOBAL[i][j]?'超过全局（'+GLOBAL[i][j]+'）':'');
+  if(bad){inp.classList.add('e');if(!err)err='Level '+(i+1)+' '+GT[j]+' '+bad}arr[i][j]=n});
+ if(err){$('cfgErr').textContent='保存失败：'+err;$('cfgErr').classList.remove('hide');return}
+ listOf(cfgId).cfg=cells(arr)?arr:null;$('mCfg').classList.add('hide');draw();toast('列表比例已保存，保存当天整天生效')};
+/* import */
+function showStep(n){['s1','s2','s3'].forEach(function(s,i){$(s).classList.toggle('hide',i+1!==n)});
+ $('steps').innerHTML=['1 选择列表并上传','2 校验预览','3 导入结果'].map(function(t,i){return '<div class="st'+(i+1===n?' on':i+1<n?' done':'')+'">'+t+'</div>'}).join('')}
+function openImp(old){$('oldSel').innerHTML=lists.map(function(l){return '<option value="'+l.id+'">'+l.name+'</option>'}).join('');
+ if(old)$('oldSel').value=old;$('fname').textContent='';$('mImp').classList.remove('hide');showStep(1)}
+$('openImp').onclick=function(){openImp(0)};
+function target(){return{id:+$('oldSel').value,name:listOf(+$('oldSel').value).name}}
+function validate(){var t=target();window.TG=t;fail=[];pass=[];
+ DEMO.forEach(function(d,i){var o={n:i+1,id:d[0],phone:d[1],name:d[2],rm:d[3],err:d[4]};(d[4]?fail:pass).push(o)});
+ var sk=pass.filter(exists).length;$('tgName').textContent=t.name;
+ $('nNew').textContent=pass.length-sk;$('nSkip').textContent=sk;$('nBad').textContent=fail.length;$('goN').textContent=pass.length-sk;drawPv();showStep(2)}
+function drawPv(){var only=$('onlyBad').checked;var all=pass.concat(fail).sort(function(a,b){return a.n-b.n}).filter(function(r){return !only||r.err});
+ $('pv').innerHTML=all.map(function(r){return '<tr><td>'+r.n+'</td><td>'+(r.id||'—')+'</td><td>'+(r.phone?mask(r.phone):'—')+'</td><td>'+(r.name||'—')+'</td><td>'+(r.rm||'—')+'</td><td>'+(r.err?'<span class="tag bad">失败：'+r.err+'</span>':(exists(r)?'<span class="tag upd">已在名单，跳过</span>':'<span class="tag new">将新增</span>'))+'</td></tr>'}).join('')}
+function dl(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
+$('tpl').onclick=function(){dl('名单批量导入模板.csv','会员ID,手机号,会员名,备注\n992100001,,,示例（三选一填写）');toast('模板已下载')};
+$('file').onchange=function(e){var f=e.target.files[0];if(!f)return;$('fname').textContent='已选择：'+f.name+'（原型使用示例数据演示）';setTimeout(validate,400)};
+$('demo').onclick=validate;
+var dr=$('drop');['dragover','dragenter'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.add('hv')})});
+dr.addEventListener('dragleave',function(){dr.classList.remove('hv')});dr.addEventListener('drop',function(e){e.preventDefault();dr.classList.remove('hv');validate()});
+$('onlyBad').onchange=drawPv;$('back').onclick=function(){showStep(1)};
+$('go').onclick=function(){var t=window.TG,id=t.id;
+ var add=0,sk=0;pass.forEach(function(r){if(exists(r)){sk++}else{add++;members.unshift({id:String(992110000+r.n),name:r.name||('手机号 '+mask(r.phone)),list:id,own:0,time:'2026-12-12 16:10:00',op:'bd_johnny',rm:r.rm})}});
+ window.LASTID=id;filter=id;$('rOk').textContent=add;$('rSkip').textContent=sk;$('rBad').textContent=fail.length;
+ $('rTip').textContent='已导入到列表「'+t.name+'」。列表比例在「编辑比例」里配置，配置后列表内未单独配置的会员统一生效；配置前全部走全局同一格。已写入「修改记录」，操作人：bd_johnny。';showStep(3)};
+$('dlFail').onclick=function(){dl('导入失败明细.csv','行号,会员ID,手机号,会员名,失败原因\n'+fail.map(function(r){return [r.n,r.id,r.phone,r.name,r.err].join(',')}).join('\n'));toast('失败明细已下载')};
+$('done').onclick=function(){$('mImp').classList.add('hide');draw();toast('导入完成')};
+$('toCfg').onclick=function(){$('mImp').classList.add('hide');draw();openCfg(window.LASTID)};
+draw();
+</script></body></html>
