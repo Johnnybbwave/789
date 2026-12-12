@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邀请好友活动 - 白名单返佣配置原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EEF1F5;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:#303133;font-size:13px}
+button,input,select{font-family:inherit;font-size:13px}
+button{cursor:pointer}
+.top{height:48px;background:#0B5CA8;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.top b{color:#FFD76A}
+.layout{display:flex;min-height:calc(100vh - 48px)}
+.side{width:56px;background:#CFE0EE;flex:none}
+.main{flex:1;min-width:0;padding:12px 16px}
+.crumb{color:#5B6675;margin-bottom:10px}
+.page{background:#fff;border:1px solid #DCDFE6;border-radius:4px}
+.tabs{display:flex;border-bottom:1px solid #DCDFE6}
+.tab{height:42px;padding:0 20px;border:0;background:none;color:#606266;font-size:14px;border-bottom:2px solid transparent}
+.tab.on{color:#1E88E5;border-bottom-color:#1E88E5}
+.body{padding:20px 24px;display:flex;flex-direction:column;gap:20px}
+.hide{display:none!important}
+h3{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+h3:before{content:"";width:8px;height:8px;border-radius:50%;background:#1E88E5}
+.sec{display:flex;flex-direction:column;gap:12px}
+.lab{display:inline-block;background:#3BA84A;color:#fff;padding:5px 12px;border-radius:3px;font-weight:600}
+.lab.gray{background:#B0B5BD}.lab.amber{background:#D97706}
+.note{color:#7A8290}
+.warn{background:#FDF6EC;color:#B26A00;border:1px solid #FAECD8;border-radius:4px;padding:8px 12px}
+.info{background:#ECF5FF;color:#1D5FA8;border:1px solid #D9ECFF;border-radius:4px;padding:8px 12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.box{border:1px solid #E4E7ED;background:#FAFBFC;border-radius:4px;padding:12px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #EBEEF5;padding:8px 10px;text-align:center}
+th{background:#F5F7FA;color:#606266;font-weight:600}
+input[type=text],select{height:32px;border:1px solid #DCDFE6;border-radius:4px;padding:0 8px;color:#303133;background:#fff}
+input.n{width:64px;text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #7DB8F0;outline-offset:1px}
+.pct{color:#606266;margin-left:4px}
+.btn{height:32px;padding:0 14px;border:1px solid #1E88E5;background:#1E88E5;color:#fff;border-radius:4px}
+.btn.g{background:#3BA84A;border-color:#3BA84A}.btn.ghost{background:#fff;color:#1E88E5}
+.btn.red{background:#F56C6C;border-color:#F56C6C}
+.link{border:0;background:none;color:#F56C6C;height:32px}
+.seg{display:inline-flex;border:1px solid #1E88E5;border-radius:4px;overflow:hidden}
+.seg button{height:32px;padding:0 16px;border:0;background:#fff;color:#1E88E5}
+.seg button.on{background:#1E88E5;color:#fff}
+.seg.amb{border-color:#D97706}.seg.amb button{color:#B45309}.seg.amb button.on{background:#D97706;color:#fff}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.tag.wl{background:#FEF3C7;color:#92400E;border:1px solid #F5D78A}
+.tag.ok{background:#E8F7EA;color:#2E7D32;border:1px solid #B7E1BC}
+.tag.bad{background:#FEECEC;color:#C62828;border:1px solid #F8C4C4}
+.tag.df{background:#F0F2F5;color:#606266}
+td.l,th.l{text-align:left}
+tr.wlrow td{background:#FFFBEB}
+.red{color:#E53935}.blue{color:#1E88E5}.orange{color:#F57C00}.purple{color:#7B3FB5}
+.toast{position:fixed;right:24px;bottom:24px;background:#303133;color:#fff;padding:10px 18px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.newbadge{background:#D97706;color:#fff;border-radius:3px;padding:0 6px;font-size:11px}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="top"><div>当前时间: <b>2026/12/12 00:05 -04:00</b></div><div>简体中文 &nbsp; bd_johnny</div></div>
+<div class="layout"><div class="side"></div>
+<div class="main">
+<div class="crumb">位置 &gt; 活动中心 &gt; 邀请好友活动</div>
+<div class="page">
+<div class="tabs" id="tabs"></div>
+
+<!-- ===== 活动配置 ===== -->
+<div class="body" id="p-cfg">
+  <div class="row">活动开关： <label><input type="checkbox" checked> 开启</label></div>
+
+  <div class="sec"><h3>基础配置</h3>
+    <div>领取方式：○ 手动领取 &nbsp; ● 自动发放 &nbsp;&nbsp; 是否需要KYC：○ 是 ● 否 &nbsp;&nbsp; 是否需要有过充值记录：○ 是 ● 否</div>
+  </div>
+
+  <div class="sec"><h3>奖励配置</h3>
+    <div class="row"><span class="lab">邀请奖励（按人头梯度）</span><span class="note">本次不改动，共 9 档梯度，对所有用户一致</span></div>
+    <div class="box" style="max-width:640px"><table><tr><th>梯度</th><th>累计邀请有效用户数</th><th>该档奖励金额</th><th>累计可得</th></tr>
+      <tr><td>梯度 1</td><td>满 2 人</td><td>223.99</td><td>223.99</td></tr><tr><td>梯度 2</td><td>满 3 人</td><td>750</td><td>973.99</td></tr><tr><td colspan="4" class="note">… 梯度 3 – 9</td></tr></table></div>
+  </div>
+
+  <div class="sec"><h3>返佣配置</h3>
+    <div class="row"><b>配置对象：</b><div class="seg amb" id="scopes"></div><span class="note" id="scopeHint"></span></div>
+    <div class="info" id="scopeInfo"></div>
+    <div id="rebate" class="sec"></div>
+  </div>
+
+  <div class="sec"><h3>白名单</h3>
+    <div class="row"><span class="lab amber">白名单代理</span><span class="note">名单内代理的下级返佣，按上方“白名单配置”结算；不在名单内的代理走“默认配置”。</span></div>
+    <div class="warn">若代理同时在白名单和下方“不发放奖励名单”：金额按白名单配置计算，但不实际到账（仍由运营线下转账）。</div>
+    <div class="row"><input type="text" id="newId" placeholder="代理账号，如 Player2xyz90001" style="width:260px"><input type="text" id="newRemark" placeholder="备注（选填）" style="width:200px"><button class="btn" id="add">加入白名单</button><button class="btn ghost" id="imp">批量导入</button><span class="note" id="wlCount"></span></div>
+    <div class="box tw"><table><thead><tr><th class="l">代理账号</th><th>加入时间</th><th>操作人</th><th>备注</th><th>当前生效配置</th><th>操作</th></tr></thead><tbody id="wlBody"></tbody></table></div>
+  </div>
+
+  <div class="sec"><h3>不发放奖励名单</h3>
+    <div class="row"><span class="lab">不发放奖励名单</span><span class="note">名单内代理不由系统发放奖励，佣金由运营线下转账发放；相关数据仍正常统计</span></div>
+    <div class="box tw"><table><tr><th class="l">代理账号</th><th>加入时间</th><th>操作人</th><th>备注</th></tr><tr><td class="l">Player2uap80102</td><td>2026-09-30 17:29:44</td><td>henny888</td><td></td></tr></table></div>
+  </div>
+
+  <div class="row" style="border-top:1px solid #EBEEF5;padding-top:14px"><button class="btn" id="save">保存</button><button class="btn ghost" id="cancel">取消</button></div>
+</div>
+
+<!-- ===== 活动统计 ===== -->
+<div class="body hide" id="p-stat">
+  <div class="row">邀请人 <input type="text" id="fInv" style="width:140px"> 被邀请人 <input type="text" style="width:120px"> 生成时间 <input type="text" value="2026-11-12 ~ 2026-12-12" style="width:200px">
+    状态 <select id="fSt"><option value="">全部</option><option>已发放</option><option>领取限制拦截</option></select>
+    奖励类型 <select id="fTy"><option value="">全部</option><option>有效投注返佣</option><option>梯度奖励</option></select>
+    <b>配置类型</b> <select id="fCf"><option value="">全部</option><option value="wl">白名单配置</option><option value="df">默认配置</option></select>
+    <button class="btn" id="search">搜索</button><button class="btn g" id="exp">导出</button></div>
+  <div class="row"><span>奖励总计金额（含不发放名单）：<b class="red" id="sTotal"></b></span><span>已发放金额：<b class="red" id="sPaid"></b></span>
+    <span class="tag wl">其中白名单配置：<b id="sWl"></b></span><span class="tag df">默认配置：<b id="sDf"></b></span></div>
+  <div class="info"><b>自动发放 已开启</b>　奖励满足条件后由系统自动发放，无需人工操作；白名单代理的记录会标注“白名单”，且与默认配置的数据分开汇总。</div>
+  <div class="box tw"><table><thead><tr><th>时间</th><th>邀请人</th><th>奖励类型</th><th>奖励金额</th><th>被邀请人</th><th>邀请等级</th><th>适用配置</th><th>状态</th><th>发放记录</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="note" id="cnt"></div>
+</div>
+</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var GT=['SLOT','CASINO','POKER','BINGO','ARCADE','FISHING'];
+var S={tab:'cfg',scope:'df',
+ mode:{df:'bet',wl:'bet'},
+ bet:{df:[[0.7,0.3,0.8,0.3,0.3,0.3],[0.2,0.1,0.2,0.1,0.1,0.1],[0.1,0.05,0.1,0.05,0.05,0.05],[0,0,0,0,0,0],[0,0,0,0,0,0]],
+      wl:[[1.0,0.5,1.1,0.5,0.5,0.5],[0.3,0.2,0.3,0.2,0.2,0.2],[0.15,0.08,0.15,0.08,0.08,0.08],[0,0,0,0,0,0],[0,0,0,0,0,0]]},
+ ggr:{df:[11,13,20,25,0],wl:[15,17,24,28,0]},
+ wl:[{id:'Playerre3y81473',time:'2026-12-01 10:21:08',op:'bd_johnny',rm:'重点代理'},{id:'Player3dqjx4182',time:'2026-12-05 16:40:12',op:'bd_johnny',rm:''}],
+ flt:{inv:'',st:'',ty:'',cf:''}};
+var DATA=[['2026-12-10 00:00:00','Playerre3y81473','有效投注返佣',21.00,'2 位下级','L1–L2','已发放','System · 2026-12-10 15:26:38'],
+['2026-12-10 00:00:00','Playerx47h14180','有效投注返佣',35.00,'1 位下级','L1','已发放','System · 2026-12-10 15:26:04'],
+['2026-12-09 00:00:00','Playerre3y81473','有效投注返佣',26.70,'2 位下级','L1–L2','已发放','System · 2026-12-10 10:00:03'],
+['2026-12-09 00:00:00','Player3dqjx4182','有效投注返佣',42.01,'1 位下级','L1','已发放','System · 2026-12-10 10:00:03'],
+['2026-12-08 00:00:00','Playerre3y81473','有效投注返佣',7.00,'1 位下级','L1','已发放','System · 2026-12-09 10:00:03'],
+['2026-12-07 00:00:00','Playerre3y81473','有效投注返佣',0.33,'1 位下级','L1','已发放','System · 2026-12-08 10:00:03'],
+['2026-12-04 16:02:28','Playerirvft2992','梯度奖励',223.99,'达成 2 人梯度','/','已发放','System · 2026-12-04 16:02:30'],
+['2026-12-04 16:02:28','Playerg8v2q2993','梯度奖励',750.00,'达成 3 人梯度','/','领取限制拦截','—'],
+['2026-12-04 16:02:28','Playerg8v2q2993','梯度奖励',223.99,'达成 2 人梯度','/','领取限制拦截','—'],
+['2026-12-02 10:00:04','Player5rv7i7208','梯度奖励',223.99,'达成 2 人梯度','/','已发放','System · 2026-12-02 10:00:05']];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},1600)}
+function fmt(n){return '₱'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function isWl(id){return S.wl.some(function(x){return x.id===id})}
+function render(){
+  var tb=$('tabs');tb.innerHTML='';[['cfg','活动配置'],['stat','活动统计']].forEach(function(t){var b=document.createElement('button');b.className='tab'+(S.tab===t[0]?' on':'');b.textContent=t[1];b.onclick=function(){S.tab=t[0];render()};tb.appendChild(b)});
+  $('p-cfg').classList.toggle('hide',S.tab!=='cfg');$('p-stat').classList.toggle('hide',S.tab!=='stat');
+  if(S.tab==='cfg')renderCfg();else renderStat();
+}
+function buildRebate(el,k){
+  var w=k==='wl';el.innerHTML='';
+  var d=document.createElement('div');d.className='sec';
+  d.innerHTML='<div><b>返佣计算方式：</b><div class="row" style="margin-top:8px" data-m></div></div><div class="warn">两种返佣方式仅可启用一种，两套配置均保留，切换后于新结算周期生效，可随时切回。</div><div class="row"><span class="lab" data-lb></span><span class="note">次日结算</span></div><div class="box tw"><table data-bt></table></div><div class="row"><span class="lab gray" data-lg></span><span class="note">按原有周期结算 · 保留配置，可随时切回，切换于新结算周期生效</span></div><div class="box" style="max-width:420px"><table data-gt></table></div>';
+  el.appendChild(d);
+  var m=d.querySelector('[data-m]');
+  [['ggr','GGR返佣（按下级用户GGR计算）','根据下级用户产生的GGR按比例给付佣金，按原有周期结算'],['bet','有效投注返水（按下级有效投注计算）','按下级有效投注额 × 游戏类型层级比例计算，次日结算']].forEach(function(x){
+    var on=S.mode[k]===x[0],dis=x[0]==='ggr';
+    var l=document.createElement('div');l.setAttribute('role','radio');l.setAttribute('aria-checked',on);if(dis)l.setAttribute('aria-disabled','true');l.tabIndex=dis?-1:0;
+    l.style.cssText='display:flex;gap:8px;align-items:flex-start;max-width:420px;cursor:'+(dis?'not-allowed':'pointer')+';user-select:none;border:1px solid '+(on?'#1E88E5':'#DCDFE6')+';border-radius:4px;padding:8px 12px;background:'+(dis?'#F5F7FA':'#fff')+';opacity:'+(dis?'.55':'1');
+    l.innerHTML='<span style="flex:none;margin-top:2px;width:14px;height:14px;border-radius:50%;border:1px solid '+(on?'#1E88E5':'#B0B5BD')+';display:inline-flex;align-items:center;justify-content:center">'+(on?'<span style="width:8px;height:8px;border-radius:50%;background:#1E88E5"></span>':'')+'</span><span><b>'+x[1]+'</b><br><span class="note">'+x[2]+'</span></span>';
+    m.appendChild(l)});
+  var tag=w?'（白名单）':'';
+  var lb=d.querySelector('[data-lb]');lb.textContent='有效投注返水配置'+tag+(S.mode[k]==='bet'?'（启用）':'（未启用）');lb.className='lab'+(S.mode[k]==='bet'?(w?' amber':''):' gray');
+  var lg=d.querySelector('[data-lg]');lg.textContent='GGR返佣配置'+tag+(S.mode[k]==='ggr'?'（启用）':'（未启用）');lg.className='lab'+(S.mode[k]==='ggr'?(w?' amber':''):' gray');
+  var h='<tr><th>代理层级 \\ 游戏类型</th>'+GT.map(function(g){return '<th>'+g+'</th>'}).join('')+'</tr>';
+  S.bet[k].forEach(function(r,i){h+='<tr><td>Level '+(i+1)+'</td>'+r.map(function(v,j){return '<td><input class="n" type="text" data-i="'+i+'" data-j="'+j+'" value="'+v+'"><span class="pct">%</span></td>'}).join('')+'</tr>'});
+  var bt=d.querySelector('[data-bt]');bt.innerHTML=h;
+  Array.prototype.forEach.call(bt.querySelectorAll('input'),function(inp){inp.oninput=function(){S.bet[k][+inp.dataset.i][+inp.dataset.j]=inp.value}});
+  var g='<tr><th>好友级别</th><th>奖励金额GGR比例</th></tr>';
+  S.ggr[k].forEach(function(v,i){g+='<tr><td>Level '+(i+1)+'</td><td><input class="n" type="text" data-i="'+i+'" value="'+v+'"><span class="pct">%</span></td></tr>'});
+  var gt=d.querySelector('[data-gt]');gt.innerHTML=g;
+  Array.prototype.forEach.call(gt.querySelectorAll('input'),function(inp){inp.oninput=function(){S.ggr[k][+inp.dataset.i]=inp.value}});
+}
+function renderCfg(){
+  var k=S.scope,w=k==='wl';
+  var sc=$('scopes');sc.innerHTML='';[['df','默认配置（普通代理）'],['wl','白名单配置']].forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.className=k===x[0]?'on':'';b.onclick=function(){S.scope=x[0];renderCfg()};sc.appendChild(b)});
+  $('scopeHint').textContent=w?'仅对白名单内代理的下级返佣生效':'对白名单以外的所有代理生效（即原有配置）';
+  $('scopeInfo').textContent=w?'正在编辑【白名单配置】：与默认配置完全独立，包含自己的返佣计算方式、有效投注返水比例和 GGR 比例。':'正在编辑【默认配置】：即现有线上配置，白名单以外的代理使用。';
+  buildRebate($('rebate'),k);
+  $('wlCount').textContent='共 '+S.wl.length+' 个代理';
+  var b=$('wlBody');b.innerHTML='';
+  if(!S.wl.length)b.innerHTML='<tr><td colspan="6" class="note">暂无白名单代理</td></tr>';
+  S.wl.forEach(function(r){var tr=document.createElement('tr');
+    tr.innerHTML='<td class="l">'+esc(r.id)+'</td><td>'+r.time+'</td><td>'+esc(r.op)+'</td><td>'+esc(r.rm)+'</td><td><span class="tag wl">白名单配置</span></td><td><button class="link">移除</button></td>';
+    tr.querySelector('.link').onclick=function(){S.wl=S.wl.filter(function(x){return x.id!==r.id});toast('已移除 '+r.id+'，新结算周期起改走默认配置');renderCfg()};b.appendChild(tr)});
+}
+function renderStat(){
+  var f=S.flt;
+  var all=DATA.map(function(d){var rb=d[2]==='有效投注返佣',w=rb&&isWl(d[1]);return{t:d[0],inv:d[1],ty:d[2],amt:d[3],dn:d[4],lv:d[5],st:d[6],rec:d[7],w:w,rb:rb}});
+  var list=all.filter(function(r){
+    if(f.inv&&r.inv.toLowerCase().indexOf(f.inv.toLowerCase())<0)return false;
+    if(f.st&&r.st!==f.st)return false;if(f.ty&&r.ty!==f.ty)return false;
+    if(f.cf==='wl'&&!r.w)return false;if(f.cf==='df'&&(r.w||!r.rb))return false;return true});
+  var sum=function(a){return a.reduce(function(s,r){return s+r.amt},0)};
+  $('sTotal').textContent=fmt(sum(list));$('sPaid').textContent=fmt(sum(list.filter(function(r){return r.st==='已发放'})));
+  $('sWl').textContent=fmt(sum(list.filter(function(r){return r.w})));$('sDf').textContent=fmt(sum(list.filter(function(r){return r.rb&&!r.w})));
+  $('rows').innerHTML=list.map(function(r){
+    var cf=r.rb?(r.w?'<span class="tag wl">白名单配置</span>':'<span class="tag df">默认配置</span>'):'<span class="note">—</span>';
+    var inv=esc(r.inv)+(r.w?' <span class="tag wl">白名单</span>':'');
+    var cls={'有效投注返佣':'orange','梯度奖励':'purple'}[r.ty];
+    return '<tr class="'+(r.w?'wlrow':'')+'"><td>'+r.t+'</td><td>'+inv+'</td><td class="'+cls+'">'+r.ty+'</td><td>'+fmt(r.amt)+'</td><td class="blue">'+r.dn+'</td><td>'+r.lv+'</td><td>'+cf+'</td><td><span class="tag '+(r.st==='已发放'?'ok':'bad')+'">'+r.st+'</span></td><td>'+r.rec+'</td></tr>'}).join('');
+  $('cnt').textContent='共 '+list.length+' 条（演示数据，原页面共 37 条）';
+}
+$('add').onclick=function(){var v=$('newId').value.trim();if(!v)return toast('请输入代理账号');if(isWl(v))return toast('该代理已在白名单');
+  S.wl.unshift({id:v,time:'2026-12-12 00:06:00',op:'bd_johnny',rm:$('newRemark').value.trim()});$('newId').value='';$('newRemark').value='';toast('已加入白名单，新结算周期起生效');renderCfg()};
+$('newId').onkeydown=function(e){if(e.key==='Enter')$('add').click()};
+$('save').onclick=function(){toast('配置已保存（默认配置 / 白名单配置均已保存）')};
+$('cancel').onclick=function(){toast('原型：取消')};
+$('imp').onclick=function(){toast('原型：批量导入代理账号（CSV）')};
+$('exp').onclick=function(){toast('原型：导出（含“适用配置”列）')};
+$('search').onclick=function(){S.flt={inv:$('fInv').value,st:$('fSt').value,ty:$('fTy').value,cf:$('fCf').value};renderStat()};
+['fSt','fTy','fCf'].forEach(function(i){$(i).onchange=$('search').onclick});
+render();
+</script>
+</body>
+</html>
