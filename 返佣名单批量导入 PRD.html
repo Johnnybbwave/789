@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>邀请好友活动：返佣名单批量导入 PRD</title>
+  
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.7;color:#222}h2{margin-top:32px;border-bottom:1px solid #eee}</style></head>
+<body>
+
+<h1 id="邀请好友活动返佣名单批量导入-prd">邀请好友活动：返佣名单批量导入
+PRD</h1>
+<p>Dec 12, 2026 · @Johnny</p>
+<p>原型：<a
+href="https://johnnybbwave.github.io/789/%E5%90%8D%E5%8D%95%E6%89%B9%E9%87%8F%E5%AF%BC%E5%85%A5%E5%8E%9F%E5%9E%8B2.html">返佣名单批量导入原型</a></p>
+<h2 id="背景与目标">背景与目标</h2>
+<p>「邀请好友活动 →
+返佣名单配置」页目前只能逐个添加会员，名单大时效率低。本期增加「批量导入」：上传会员名表格，统一填写一套比例，一次导入多个会员。</p>
+<h2 id="需求详述">需求详述</h2>
+<ol type="1">
+<li><p>入口：名单页按钮区新增「批量导入」，与「添加返佣名单用户」并列。</p></li>
+<li><p>弹框共两步：上传文件、填写配置参数。</p></li>
+<li><p>第 1 步上传文件：</p>
+<ul>
+<li><p>提供「下载模板」，模板只有一列：会员名。</p></li>
+<li><p>支持 .xlsx 和 .csv，点击选择或拖拽上传。</p></li>
+</ul></li>
+<li><p>第 2 步填写配置参数：</p>
+<ul>
+<li><p>按「代理层级 Level 1–5 × 游戏类型
+SLOT、CASINO、POKER、BINGO、ARCADE、FISHING」共 30
+格填写上级返佣比例，对本次导入的所有会员统一生效。</p></li>
+<li><p>不填走全局同一格（输入框里灰色为全局比例，也是上限）；填 0
+不返。</p></li>
+<li><p>每格不能超过全局同一格，超过时不能提交，并提示具体格子，例如「Level
+1 SLOT 超过全局（1）」。</p></li>
+<li><p>可填统一备注，选填。</p></li>
+<li><p>点「确认导入」后直接导入，不做逐行校验和预览。</p></li>
+</ul></li>
+<li><p>会员ID：文件里不含会员ID，系统按会员名查出对应会员ID，名单里照常显示会员ID。</p></li>
+<li><p>导入后：弹框关闭，页面提示「导入成功，共导入 N
+条」，名单刷新。</p></li>
+<li><p>已在名单里的会员：配置按本次填写的覆盖。</p></li>
+<li><p>生效规则与现有一致：保存当天整天生效（GMT+8），已结算的日期不重算；每个会员写入「修改记录」，记录操作人和时间；仅在返佣模式为「有效投注」时生效。</p></li>
+<li><p>权限：与名单页的添加、编辑、移出一致，需要同一个后台权限。</p></li>
+</ol>
+<h2 id="验收标准">验收标准</h2>
+<ul class="task-list">
+<li><p><label><input
+type="checkbox" />名单页有「批量导入」按钮，弹框只有「上传文件」「填写配置参数」两步。</label></p></li>
+<li><p><label><input type="checkbox" />模板只有「会员名」一列，支持
+.xlsx 和 .csv。</label></p></li>
+<li><p><label><input type="checkbox" />第 2 步有 30
+格比例输入，提示文字为全局比例；留空走全局，填 0 不返。</label></p></li>
+<li><p><label><input
+type="checkbox" />任一格超过全局同一格时不能提交，并提示具体格子。</label></p></li>
+<li><p><label><input
+type="checkbox" />点「确认导入」后弹框关闭，提示「导入成功，共导入 N
+条」，名单里出现新增的会员及其会员ID。</label></p></li>
+<li><p><label><input
+type="checkbox" />导入的会员「上级返佣比例」显示「已配置 N
+格」，未填任何格时显示「未配置（走全局）」。</label></p></li>
+<li><p><label><input
+type="checkbox" />已在名单里的会员配置被覆盖，每个会员写入修改记录。</label></p></li>
+<li><p><label><input
+type="checkbox" />无权限的账号看不到「批量导入」入口。</label></p></li>
+</ul>
+</body>
+</html>
