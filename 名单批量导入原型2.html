@@ -40,8 +40,8 @@ input.n{width:70px;height:30px;border:1px solid #DCDFE6;border-radius:3px;text-a
 <div class="top"><div>当前时间: 2026/12/12 16:09 +08:00 <span class="env">QA环境</span></div><div>简体中文 &nbsp; bd_johnny</div></div>
 <div class="lay"><div class="side"><div>返水活动</div><div>输返活动</div><div>每日首充活动</div><div>新用户首充活动</div><div class="on">邀请好友活动</div><div>签到活动</div><div>流水闯关活动</div></div>
 <div class="main"><div class="crumb">位置 &gt; 活动中心 &gt; 邀请好友活动</div>
-<div class="card"><div class="tabs"><div class="tab">活动配置</div><div class="tab">活动统计</div><div class="tab on">返佣名单配置</div></div>
-<div class="body">
+<div class="card"><div class="tabs"><div class="tab" data-tab="cfg0">活动配置</div><div class="tab" data-tab="stat">活动统计</div><div class="tab on" data-tab="list">返佣名单配置</div></div>
+<div class="body" id="pList">
 <div class="info">比例按「名单列表」配置：列表内的会员统一生效；会员也可单独配置，单独配置优先于列表配置，列表和会员都未配置时走全局。</div>
 
 <div class="bar"><h4>名单列表</h4><span class="sp"></span><button class="btn" id="newList">＋ 新建列表</button><button class="btn o" id="openImp">批量导入</button><button class="btn p" id="addOne">＋ 添加返佣名单用户</button></div>
@@ -49,7 +49,18 @@ input.n{width:70px;height:30px;border:1px solid #DCDFE6;border-radius:3px;text-a
 
 <div class="bar" style="margin-top:6px"><h4>会员明细</h4><select class="t" id="lf"></select><input class="t" id="q" placeholder="会员ID / 会员名" style="width:200px"><button class="btn" id="refresh">刷新</button><span class="sp"></span><span id="cnt" style="color:#606266"></span></div>
 <table><thead><tr><th>会员ID</th><th>会员名</th><th>所属列表</th><th>上级返佣比例</th><th>备注</th><th>操作人</th><th>最后修改时间</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
-</div></div></div></div>
+</div>
+<div class="body hide" id="pStat">
+<div class="bar"><span>邀请人 <input class="t" id="sInv" style="width:130px"></span><span>被邀请人 <input class="t" style="width:110px"></span><span>生成时间 <input class="t" value="2026-11-12 ~ 2026-12-12" style="width:190px"></span>
+<span>状态 <select class="t" id="sSt"><option value="">全部</option><option>已发放</option><option>领取限制拦截</option></select></span>
+<span>奖励类型 <select class="t" id="sTy"><option value="">全部</option><option>有效投注返佣</option><option>梯度奖励</option></select></span>
+<span><b>名单类型</b> <select class="t" id="sCf"><option value="">全部</option><option value="gl">全局配置</option><option value="ls">名单配置</option></select></span>
+<button class="btn" id="sGo">搜索</button></div>
+<div class="bar"><span>奖励总计金额：<b style="color:#F56C6C" id="tAll"></b></span><span>已发放金额：<b style="color:#F56C6C" id="tPaid"></b></span><span class="tag" style="background:#F4F4F5;color:#606266">其中全局配置：<b id="tGl"></b></span><span class="tag gr">名单配置：<b id="tLs"></b></span></div>
+<div class="info"><b>自动发放 已开启</b>　奖励满足条件后由系统自动发放，无需人工操作。</div>
+<table><thead><tr><th>时间</th><th>邀请人</th><th>奖励类型</th><th>奖励金额</th><th>被邀请人</th><th>邀请等级</th><th>名单类型</th><th>状态</th><th>发放记录</th></tr></thead><tbody id="sRows"></tbody></table><div style="color:#909399;margin-top:8px" id="sCnt"></div></div>
+</div>
+</div></div></div>
 
 <div class="mask hide" id="mImp"><div class="modal">
 <span class="x" data-close="mImp">×</span><h3>批量导入名单用户</h3><div class="steps" id="steps"></div>
@@ -87,8 +98,8 @@ input.n{width:70px;height:30px;border:1px solid #DCDFE6;border-radius:3px;text-a
 var $=function(i){return document.getElementById(i)};
 var GT=['SLOT','CASINO','POKER','BINGO','ARCADE','FISHING'];
 var GLOBAL=[[1,0.3,0.8,0.3,0.3,0.3],[1.2,0.1,0.2,0.1,0.1,0.1],[1.3,0.05,0.1,0.05,0.05,0.05],[0,0,0,0,0,0],[0,0,0,0,0,0]];
-var lists=[{id:1,name:'历史名单',cfg:null,time:'2026-12-08',op:'xz_henny'}],nid=2;
-var members=[['992109551','Playergjbwd2039',6,'2026-12-08 15:36:58'],['992109552','Playertphfu5947',6,'2026-12-08 15:37:20'],['992109557','Playerdtx230549',6,'2026-12-08 15:35:50'],['992109559','Playerdbgzj7747',6,'2026-12-08 15:36:32'],['992109571','Player6qq6f1459',6,'2026-12-08 16:24:56'],['992109577','Playerh578s9657',6,'2026-12-08 16:28:23'],['992109581','Player62h4t2787',1,'2026-12-08 16:44:57']].map(function(x){return{id:x[0],name:x[1],list:1,own:x[2],time:x[3],op:'xz_henny',rm:''}});
+var lists=[{id:1,name:'历史名单',cfg:[[0.5,0.2,'','','',''],['','','','','',''],['','','','','',''],['','','','','',''],['','','','','','']],time:'2026-12-08',op:'xz_henny'}],nid=2;
+var members=[['992109551','Playergjbwd2039',6,'2026-12-08 15:36:58'],['992109552','Playertphfu5947',6,'2026-12-08 15:37:20'],['992109557','Playerdtx230549',6,'2026-12-08 15:35:50'],['992109559','Playerdbgzj7747',6,'2026-12-08 15:36:32'],['992109571','Player6qq6f1459',6,'2026-12-08 16:24:56'],['992109577','Playerh578s9657',6,'2026-12-08 16:28:23'],['992109581','Player62h4t2787',1,'2026-12-08 16:44:57']].map(function(x){return{id:x[0],name:x[1],list:1,own:(x[0]==='992109551'?x[2]:0),time:x[3],op:'xz_henny',rm:''}});
 var DEMO=[['992109551','','','测试1',''],['','','Player_new01','',''],['992109999','','','','会员不存在'],['','','Player_new01','','文件内重复（与第 2 行相同）'],['','09171234567','','',''],['','09990000000','','','手机号不存在'],['','','','','会员ID、手机号、会员名不能都为空'],['','','Player_new05','VIP 代理',''],['','','Player_new06','','']];
 var pass=[],fail=[],filter='all',cfgId=0;
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},2000)}
@@ -155,5 +166,25 @@ $('go').onclick=function(){var t=window.TG,id=t.id;
 $('dlFail').onclick=function(){dl('导入失败明细.csv','行号,会员ID,手机号,会员名,失败原因\n'+fail.map(function(r){return [r.n,r.id,r.phone,r.name,r.err].join(',')}).join('\n'));toast('失败明细已下载')};
 $('done').onclick=function(){$('mImp').classList.add('hide');draw();toast('导入完成')};
 $('toCfg').onclick=function(){$('mImp').classList.add('hide');draw();openCfg(window.LASTID)};
+/* stats */
+var SD=[['2026-12-10 00:00:00','Playerre3y81473','有效投注返佣',21.00,'2 位下级','L1–L2','已发放','System · 2026-12-10 15:26:38','ls','历史名单'],
+['2026-12-10 00:00:00','Playerx47h14180','有效投注返佣',35.00,'1 位下级','L1','已发放','System · 2026-12-10 15:26:04','own','历史名单'],
+['2026-12-09 00:00:00','Playerre3y81473','有效投注返佣',26.70,'2 位下级','L1–L2','已发放','System · 2026-12-10 10:00:03','ls','历史名单'],
+['2026-12-09 00:00:00','Player3dqjx4182','有效投注返佣',42.01,'1 位下级','L1','已发放','System · 2026-12-10 10:00:03','gl',''],
+['2026-12-08 00:00:00','Playerre3y81473','有效投注返佣',7.00,'1 位下级','L1','已发放','System · 2026-12-09 10:00:03','ls','历史名单'],
+['2026-12-07 00:00:00','Player3dqjx4182','有效投注返佣',0.33,'1 位下级','L1','已发放','System · 2026-12-08 10:00:03','gl',''],
+['2026-12-04 16:02:28','Playerirvft2992','梯度奖励',223.99,'达成 2 人梯度','/','已发放','System · 2026-12-04 16:02:30','gl',''],
+['2026-12-04 16:02:28','Playerg8v2q2993','梯度奖励',750.00,'达成 3 人梯度','/','领取限制拦截','—','gl','']];
+var CF={gl:'全局配置',ls:'名单配置'};
+function drawStat(){var inv=$('sInv').value.trim().toLowerCase(),st=$('sSt').value,ty=$('sTy').value,cf=$('sCf').value;
+ var r=SD.filter(function(d){return (!inv||d[1].toLowerCase().indexOf(inv)>=0)&&(!st||d[6]===st)&&(!ty||d[2]===ty)&&(!cf||(d[8]==='own'?'ls':d[8])===cf)});
+ var sum=function(a){return a.reduce(function(x,d){return x+d[3]},0)};
+ $('tAll').textContent=sum(r).toFixed(2);var pd=r.filter(function(d){return d[6]==='已发放'}),g=pd.filter(function(d){return d[8]==='gl'}),l=pd.filter(function(d){return d[8]==='ls'||d[8]==='own'});$('tGl').textContent=sum(g).toFixed(2);$('tLs').textContent=sum(l).toFixed(2);$('tPaid').textContent=sum(r.filter(function(d){return d[6]==='已发放'})).toFixed(2);
+ $('sRows').innerHTML=r.map(function(d){var c=d[8]?(d[8]==='gl'?'<span style="color:#606266">全局配置</span>':'<span class="tag gr">名单配置</span>'+(d[9]?'<div style="color:#909399;font-size:12px">'+d[9]+'</div>':'')):'—';
+  return '<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td style="color:'+(d[2]==='梯度奖励'?'#7B5EA7':'#E6A23C')+'">'+d[2]+'</td><td>'+d[3].toFixed(2)+'</td><td style="color:#409EFF">'+d[4]+'</td><td>'+d[5]+'</td><td>'+c+'</td><td><span class="tag '+(d[6]==='已发放'?'gr':'bad')+'">'+d[6]+'</span></td><td>'+d[7]+'</td></tr>'}).join('')||'<tr><td colspan="9" style="color:#909399">暂无数据</td></tr>';
+ $('sCnt').textContent='共 '+r.length+' 条（演示数据）'}
+$('sGo').onclick=drawStat;
+Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(a){a.onclick=function(){var k=a.dataset.tab;if(k==='cfg0'){toast('原型：活动配置页沿用现有页面');return}
+ Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.classList.toggle('on',x===a)});$('pList').classList.toggle('hide',k!=='list');$('pStat').classList.toggle('hide',k!=='stat');if(k==='stat')drawStat()}});
 draw();
 </script></body></html>
