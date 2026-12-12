@@ -124,8 +124,8 @@ var GT=['SLOT','CASINO','POKER','BINGO','ARCADE','FISHING'];
 var S={tab:'cfg',scope:'df',
  mode:{df:'bet',wl:'bet'},
  bet:{df:[[0.7,0.3,0.8,0.3,0.3,0.3],[0.2,0.1,0.2,0.1,0.1,0.1],[0.1,0.05,0.1,0.05,0.05,0.05],[0,0,0,0,0,0],[0,0,0,0,0,0]],
-      wl:[[1.0,0.5,1.1,0.5,0.5,0.5],[0.3,0.2,0.3,0.2,0.2,0.2],[0.15,0.08,0.15,0.08,0.08,0.08],[0,0,0,0,0,0],[0,0,0,0,0,0]]},
- ggr:{df:[11,13,20,25,0],wl:[15,17,24,28,0]},
+      wl:[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]},
+ ggr:{df:[11,13,20,25,0],wl:[0,0,0,0,0]},
  wl:[{id:'Playerre3y81473',time:'2026-12-01 10:21:08',op:'bd_johnny',rm:'重点代理'},{id:'Player3dqjx4182',time:'2026-12-05 16:40:12',op:'bd_johnny',rm:''}],
  flt:{inv:'',st:'',ty:'',cf:''}};
 var DATA=[['2026-12-10 00:00:00','Playerre3y81473','有效投注返佣',21.00,'2 位下级','L1–L2','已发放','System · 2026-12-10 15:26:38'],
@@ -176,7 +176,7 @@ function renderCfg(){
   var k=S.scope,w=k==='wl';
   var sc=$('scopes');sc.innerHTML='';[['df','默认配置（普通代理）'],['wl','白名单配置']].forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.className=k===x[0]?'on':'';b.onclick=function(){S.scope=x[0];renderCfg()};sc.appendChild(b)});
   $('scopeHint').textContent=w?'仅对白名单内代理的下级返佣生效':'对白名单以外的所有代理生效（即原有配置）';
-  $('scopeInfo').textContent=w?'正在编辑【白名单配置】：与默认配置完全独立，包含自己的返佣计算方式、有效投注返水比例和 GGR 比例。':'正在编辑【默认配置】：即现有线上配置，白名单以外的代理使用。';
+  $('scopeInfo').textContent=w?'正在编辑【白名单配置】：与默认配置完全独立，初始值为 0；某一格留空时按默认配置对应值结算，修改于下一个结算周期生效。':'正在编辑【默认配置】：即现有线上配置，白名单以外的代理使用。';
   buildRebate($('rebate'),k);
   $('wlCount').textContent='共 '+S.wl.length+' 个代理';
   var b=$('wlBody');b.innerHTML='';
