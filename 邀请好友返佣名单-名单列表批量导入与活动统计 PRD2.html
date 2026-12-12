@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>邀请好友返佣名单：名单列表、批量导入与活动统计 PRD</title>
+  
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.7;color:#222}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}th{background:#f5f5f5}h2{margin-top:32px;border-bottom:1px solid #eee}</style></head>
+<body>
+
+<h1
+id="邀请好友返佣名单名单列表批量导入与活动统计-prd">邀请好友返佣名单：名单列表、批量导入与活动统计
+PRD</h1>
+<p>Dec 12, 2026 · @Johnny</p>
+<p>原型：<a
+href="https://johnnybbwave.github.io/789/%E5%90%8D%E5%8D%95%E6%89%B9%E9%87%8F%E5%AF%BC%E5%85%A5%E5%8E%9F%E5%9E%8B2.html">返佣名单配置·名单列表、批量导入与活动统计原型</a></p>
+<h2 id="背景与目标">背景与目标</h2>
+<p>后台「邀请好友活动」已有「返佣名单配置」页：名单内的会员作为下级，其
+1 到 5 级上级按「层级 × 游戏类型」共 30
+格比例返佣，每格不能超过全局配置；留空走全局，填 0
+不返佣；保存当天整天生效（GMT+8），已结算的日期不重算；仅在「有效投注」返佣模式下使用。</p>
+<p>现有问题：</p>
+<ul>
+<li><p>只能逐个添加会员，名单大时效率低。</p></li>
+<li><p>每个会员都要单独配 30 格比例，同一批会员的比例其实一样。</p></li>
+<li><p>活动统计里看不出哪些返佣是按名单比例结算的。</p></li>
+</ul>
+<p>本期目标：</p>
+<ul>
+<li><p>增加「名单列表」，一批会员对应一个有名字的列表，比例按列表配置。</p></li>
+<li><p>增加「批量导入」，一次把一批会员导入到某个列表。</p></li>
+<li><p>活动统计增加「名单类型」，区分全局配置和名单配置的返佣。</p></li>
+</ul>
+<h2 id="范围与名词">范围与名词</h2>
+<p>本期只改「返佣名单配置」页和「活动统计」页，「活动配置」页、「邀请奖励（按人头梯度）」等其他模块不变。</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 81%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>名词</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>返佣名单</td>
+<td>名单内的会员作为下级，其上级按名单比例返佣</td>
+</tr>
+<tr class="even">
+<td>名单列表</td>
+<td>返佣名单的分组，有唯一名称，列表内会员共用一套 30 格比例</td>
+</tr>
+<tr class="odd">
+<td>全局配置</td>
+<td>「活动配置」页现有的有效投注返佣比例</td>
+</tr>
+<tr class="even">
+<td>名单配置</td>
+<td>会员单独配置或所属列表配置的比例</td>
+</tr>
+<tr class="odd">
+<td>名单类型</td>
+<td>活动统计里标识一条返佣按全局配置还是名单配置结算</td>
+</tr>
+</tbody>
+</table>
+<h2 id="需求详述">需求详述</h2>
+<h3 id="名单列表">1. 名单列表</h3>
+<ol type="1">
+<li><p>位置：「返佣名单配置」页顶部新增「名单列表」区块，下方是原有的会员明细。</p></li>
+<li><p>列表字段：列表名称、会员数、列表比例（已配置 N
+格，或未配置走全局）、创建时间、操作人、操作（查看成员、编辑比例、导入成员）。</p></li>
+<li><p>新建列表：点页面上的「新建列表」，必须填写名称，20
+字以内，不能重名，空或重名时提示。列表只能在这里创建，导入弹窗里不提供新建。</p></li>
+<li><p>会员明细：新增「所属列表」列，顶部可按列表筛选；点列表的「查看成员」等同于筛选该列表。</p></li>
+<li><p>一个会员只能属于一个列表。</p></li>
+<li><p>编辑比例：点列表的「编辑比例」，弹窗里是 5 个层级 × 6
+个游戏类型（SLOT、CASINO、POKER、BINGO、ARCADE、FISHING）共 30
+格。输入框提示文字为全局同一格的值；留空走全局，填 0
+不返，填数值时不能超过全局同一格，超过时保存失败并提示具体格子，例如「Level
+1 SLOT 超过全局（1）」。</p></li>
+<li><p>生效：保存当天整天生效（GMT+8），已结算的日期不重算。</p></li>
+<li><p>生效优先级：会员单独配置 &gt; 所属列表配置 &gt;
+全局。会员明细的「上级返佣比例」列显示「单独配置 N 格」「跟随列表（N
+格）」或「未配置（走全局）」。</p></li>
+</ol>
+<h3 id="批量导入">2. 批量导入</h3>
+<ol type="1">
+<li><p>入口：名单页「批量导入」按钮，或某个列表后的「导入成员」。</p></li>
+<li><p>导入分三步：选择列表并上传文件；校验预览；导入结果。</p></li>
+<li><p>第一步：只能选择已有列表；提供「下载模板」；支持 .xlsx 和
+.csv，拖拽或点击上传。</p></li>
+<li><p>模板只有四列：会员ID、手机号、会员名、备注，不含比例列。比例导入后到列表里配置。</p></li>
+<li><p>会员识别：会员ID、手机号、会员名三选一即可；同时填写时优先会员ID，其次手机号，最后会员名。预览里手机号脱敏显示。</p></li>
+<li><p>第二步校验预览：逐行展示结果，汇总「将新增、已在名单跳过、失败」的条数，可勾选只看失败行。</p></li>
+<li><p>失败的行：会员不存在、手机号不存在、会员ID手机号会员名都为空、文件内同一会员重复出现。失败行不导入，不影响其他行。</p></li>
+<li><p>已在名单里的会员：跳过，不改其所属列表和比例；备注有填写时更新备注。</p></li>
+<li><p>第三步结果：显示新增、跳过、失败条数，可下载失败明细（行号、会员ID、手机号、会员名、失败原因）；有「去配置列表比例」的快捷入口。</p></li>
+<li><p>记录：每次导入记录操作人、时间、文件名、目标列表和各项条数；每个新增会员写入「修改记录」。</p></li>
+<li><p>权限：与名单页的添加、编辑、移出一致，需要同一个后台权限。</p></li>
+</ol>
+<h3 id="活动统计名单类型">3. 活动统计：名单类型</h3>
+<p>在现有「活动统计」页基础上，只增加「名单类型」，其余沿用现有页面。</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 84%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>筛选区</td>
+<td>新增「名单类型」下拉：全部、全局配置、名单配置，与邀请人、被邀请人、生成时间、状态、奖励类型叠加</td>
+</tr>
+<tr class="even">
+<td>汇总区</td>
+<td>在「奖励总计金额」「已发放金额」之后，增加「其中全局配置」「名单配置」两个金额；两者相加等于已发放金额，随筛选条件变化</td>
+</tr>
+<tr class="odd">
+<td>明细表</td>
+<td>新增「名单类型」列：按名单比例结算的返佣显示「名单配置」，下方小字标出所属列表；其余返佣和梯度奖励显示「全局配置」</td>
+</tr>
+<tr class="even">
+<td>导出</td>
+<td>导出文件增加「名单类型」列，与页面一致</td>
+</tr>
+</tbody>
+</table>
+<p>判断规则：</p>
+<ol type="1">
+<li><p>返佣对应的下级在返佣名单内，且该格比例来自会员单独配置或所属列表配置：名单配置。</p></li>
+<li><p>下级不在名单内，或在名单内但该格未配置而回落全局：全局配置。</p></li>
+<li><p>邀请奖励（按人头梯度）不受名单影响：全局配置。</p></li>
+<li><p>标注按当前名单实时判断，会员加入或移出名单、列表比例调整后，统计里的标注随之变化，仅用于展示，不代表该记录当时实际使用的配置。</p></li>
+</ol>
+<h2 id="边界规则与异常">边界规则与异常</h2>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>导入时会员已在其他列表</td>
+<td>跳过，不迁移，不改比例</td>
+</tr>
+<tr class="even">
+<td>导入文件有空行</td>
+<td>忽略空行，不计入失败</td>
+</tr>
+<tr class="odd">
+<td>同一会员在文件里出现多次</td>
+<td>第一次正常处理，之后的行判为失败，原因为文件内重复</td>
+</tr>
+<tr class="even">
+<td>列表未配置比例</td>
+<td>列表内会员走全局，会员明细显示「未配置（走全局）」</td>
+</tr>
+<tr class="odd">
+<td>列表比例某格超过全局</td>
+<td>保存失败，提示具体格子，不保存任何一格</td>
+</tr>
+<tr class="even">
+<td>全局比例后来调低，低于已保存的列表比例</td>
+<td>结算时取两者较小值，不超过全局</td>
+</tr>
+<tr class="odd">
+<td>非有效投注返佣模式</td>
+<td>名单列表和比例不参与结算，页面沿用现有提示</td>
+</tr>
+</tbody>
+</table>
+<h2 id="验收标准">验收标准</h2>
+<p>验收标准：</p>
+<ul class="task-list">
+<li><p><label><input
+type="checkbox" />名单页有「名单列表」区块，可新建列表，名称必填、不重名，会员明细有「所属列表」列并可按列表筛选。</label></p></li>
+<li><p><label><input
+type="checkbox" />「批量导入」只能选已有列表，导入弹窗里没有新建列表，模板只含会员ID、手机号、会员名、备注四列。</label></p></li>
+<li><p><label><input
+type="checkbox" />会员ID、手机号、会员名任填一个即可识别会员，同时填写时优先会员ID，其次手机号。</label></p></li>
+<li><p><label><input
+type="checkbox" />上传后先展示逐行校验预览，确认后才导入；会员不存在、手机号不存在、三项都为空、文件内重复的行判为失败，不导入且不影响其他行。</label></p></li>
+<li><p><label><input
+type="checkbox" />已在名单里的会员跳过，一个会员只属于一个列表。</label></p></li>
+<li><p><label><input type="checkbox" />列表可单独编辑 30
+格比例，留空走全局，填 0
+不返，超过全局同一格保存失败并提示具体格子。</label></p></li>
+<li><p><label><input type="checkbox" />生效优先级为会员单独配置 &gt;
+列表配置 &gt;
+全局，会员明细正确显示「单独配置」「跟随列表」「未配置（走全局）」。</label></p></li>
+<li><p><label><input
+type="checkbox" />导入结果显示新增、跳过、失败条数，可下载失败明细，每次导入有记录，无权限的账号看不到入口。</label></p></li>
+<li><p><label><input
+type="checkbox" />活动统计有「名单类型」筛选和列，名单配置的记录标出所属列表，梯度奖励显示全局配置。</label></p></li>
+<li><p><label><input
+type="checkbox" />汇总区「其中全局配置」与「名单配置」相加等于已发放金额。</label></p></li>
+<li><p><label><input
+type="checkbox" />导出文件包含「名单类型」列。</label></p></li>
+</ul>
+</body>
+</html>
