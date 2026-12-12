@@ -54,7 +54,6 @@ input.n{width:70px;height:30px;border:1px solid #DCDFE6;border-radius:3px;text-a
  <div class="bar" style="margin-bottom:12px"><button class="btn o" id="tpl">下载模板</button><span style="color:#909399">模板只有一列：会员名</span></div>
  <label class="drop" id="drop" style="display:block;cursor:pointer"><div style="font-size:15px;margin-bottom:6px">点击选择文件，或把文件拖到这里</div><div style="color:#909399">支持 .xlsx / .csv</div><input type="file" id="file" accept=".xlsx,.csv" class="hide"><div id="fname" style="margin-top:10px;color:#1A8576"></div></label>
  <div style="margin:10px 0;color:#606266"></div>
- <div style="color:#909399">没有文件？<a class="l" id="demo" style="margin:0">使用示例文件体验流程</a></div>
 </div>
 <div id="s2" class="hide">
  <div class="info" style="margin-bottom:8px">填写的比例对本次导入的所有会员统一生效（有效投注）。不填 = 走全局同一格（灰色为全局比例，也是上限）；填 0 = 不返。</div>
@@ -92,7 +91,6 @@ function dl(name,text){var a=document.createElement('a');a.href=URL.createObject
 $('tpl').onclick=function(){dl('返佣名单导入模板.csv','会员名\nPlayer_example01');toast('模板已下载')};
 function parse(){rows=DEMO.map(function(n,i){return{n:i+1,name:n}});showStep(2);buildMx()}
 $('file').onchange=function(e){var f=e.target.files[0];if(!f)return;fileName=f.name;$('fname').textContent='已选择：'+f.name+'（原型使用示例数据演示）';setTimeout(parse,400)};
-$('demo').onclick=function(){fileName='示例文件.csv';parse()};
 var dr=$('drop');['dragover','dragenter'].forEach(function(ev){dr.addEventListener(ev,function(e){e.preventDefault();dr.classList.add('hv')})});
 dr.addEventListener('dragleave',function(){dr.classList.remove('hv')});dr.addEventListener('drop',function(e){e.preventDefault();dr.classList.remove('hv');fileName='拖入文件.csv';parse()});
 function buildMx(){var h='<tr><th>代理层级 \\ 游戏类型</th>'+GT.map(function(g){return '<th>'+g+'</th>'}).join('')+'</tr>';
