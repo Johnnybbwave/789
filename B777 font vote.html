@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>B777 字体投票</title>
+<meta name="claude:search" content="字体投票页：为 B777 游戏应用的 14 个字体方案（A1–A7、B1–B7）投票。每人一票，可随时改投，实时显示各方案得票数和排名。深色界面，卡片式列表。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Montserrat:wght@700&family=Anek+Latin:wght@700&family=Nunito:wght@800&family=Rubik:wght@700&family=Roboto+Flex:wght@700&family=Sen:wght@700&family=Work+Sans:wght@700&family=Inter:wght@700&display=swap">
+<style>
+:root{--bg:#16171a;--card:#202226;--line:#33363c;--fg:#f3f4f6;--mut:#9aa0aa;--acc:#ff3b3b;--ok:#3ddc97}
+@media(prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--line:#dcdfe5;--fg:#16171a;--mut:#667;--acc:#d81f1f;--ok:#0a9d63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px 16px 60px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+#status{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+#status b{color:var(--ok)}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--mut)}
+.card.sel{border-color:var(--acc)}
+.bar{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.12;width:0;transition:width .4s;pointer-events:none}
+.row{position:relative;display:flex;align-items:center;gap:12px}
+.id{font-weight:800;font-size:18px;min-width:36px}
+.name{font-size:26px;line-height:1.1;font-weight:700}
+.en{color:var(--mut);font-size:12.5px;margin-top:4px}
+.mid{flex:1;min-width:0}
+.cnt{text-align:right;min-width:64px}
+.cnt b{font-size:20px;display:block}
+.cnt span{font-size:12px;color:var(--mut)}
+.btn{margin-top:10px;position:relative;display:inline-block;padding:6px 14px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;font-size:13px}
+.sample{position:relative;margin-top:8px;font-size:17px}
+.tag{font-size:11px;background:var(--ok);color:#06210f;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>B777 字体投票</h1>
+<p class="sub">请选出你最喜欢的一个字体方案。每人一票，再次点击可取消；不同人的投票会累加。</p>
+<div id="status">加载中…</div>
+<div class="grid" id="list"></div>
+</div>
+<script>
+const OPTS=[
+["A1","Proxima Nova","Montserrat","现代、干净、通用的无衬线字体，适合高端游戏品牌。"],
+["A2","Poppins","Poppins","现代几何字体，圆润有活力，年轻、友好。"],
+["A3","Alte Haas Grotesk","Inter","经典复古字体风格，稳重专业，高端品牌形象。"],
+["A4","Excon","Montserrat","大胆现代字体，对比鲜明，充满活力的品牌形象。"],
+["A5","Montserrat","Montserrat","干净的几何字体，平衡、成熟、专业。"],
+["A6","Anek Latin","Anek Latin","现代字体，字重丰富，灵活的品牌形象。"],
+["A7","Nunito","Nunito","圆润的端点，友好、轻松，适合娱乐游戏平台。"],
+["B1","Rubik","Rubik","现代几何字体，圆角柔和，好玩、亲和。"],
+["B2","Roboto Flex","Roboto Flex","可调字重与宽度，清晰、权威、高性能。"],
+["B3","Segoe UI","Segoe UI","人文无衬线字体，易读，适合长时间阅读。"],
+["B4","Sen","Sen","独特的字形，亲和有个性，适合轻松游戏。"],
+["B5","SF Pro Rounded","ui-rounded","柔和圆角，App 原生感，适合手机游戏。"],
+["B6","Work Sans","Work Sans","圆润友好的字形，适合移动游戏界面。"],
+["B7","Satoshi","Inter","精致的几何字母，新潮、高级的游戏界面。"]
+];
+const $=id=>document.getElementById(id);
+let counts={},mine=null,uid=null,db=null,ready=false;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  const max=Math.max(1,...Object.values(counts));
+  const order=OPTS.map((o,i)=>i);
+  $('list').innerHTML=OPTS.map(([id,name,ff,desc])=>{
+    const c=counts[id]||0,pct=total?Math.round(c/total*100):0;
+    return `<div class="card${mine===id?' sel':''}" data-id="${id}">
+      <div class="bar" style="width:${total?c/max*100:0}%"></div>
+      <div class="row"><div class="id">${id}</div>
+      <div class="mid"><div class="name" style="font-family:'${ff}',system-ui,sans-serif">${esc(name)}${mine===id?'<span class="tag">我的选择</span>':''}</div>
+      <div class="en">${esc(desc)}</div>
+      <div class="sample" style="font-family:'${ff}',system-ui,sans-serif;font-weight:700">₱12,891,444 · Register &amp; Claim ₱789</div></div>
+      <div class="cnt"><b>${c}</b><span>${pct}%</span></div></div></div>`}).join('');
+  $('status').innerHTML=!ready?'加载中…':(mine?`你已投给 <b>${mine}</b>，再次点击已选方案可取消，点击其他方案可改投。共 ${total} 票。`:`你还没投票，点击卡片即可投票。共 ${total} 票。`);
+}
+$('list').addEventListener('click',async e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  if(!db||!uid){$('status').textContent='无法投票：请先登录，并确认你有投票（Contributor）权限。';return}
+  const id=c.dataset.id;
+  try{
+    if(id===mine){await db.doc('votes/'+uid).delete();mine=null;if(counts[id])counts[id]--;}
+    else{await db.doc('votes/'+uid).set({choice:id,t:Date.now()});mine=id;}
+    render()}
+  catch(err){$('status').textContent='投票失败：你可能没有投票权限（需要 Contributor）。'}
+});
+render();
+(async()=>{
+  try{
+    const user=await claude.use('user');db=await claude.use('db');
+    if(!db||!user){$('status').textContent='请登录后投票。';return}
+    uid=await user.id();
+    db.collection('votes').onSnapshot(s=>{
+      counts={};mine=null;
+      s.docs.forEach(d=>{const v=d.data();if(v&&v.choice){counts[v.choice]=(counts[v.choice]||0)+1;if(d.id===uid)mine=v.choice}});
+      ready=true;render();
+    },()=>{$('status').textContent='读取投票失败。'});
+  }catch(e){$('status').textContent='投票功能不可用。'}
+})();
+</script>
+</body>
+</html>
