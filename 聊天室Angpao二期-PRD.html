@@ -1,19 +1,13 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>聊天室 Angpao 二期 PRD · 官方红包后台派发</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2329;background:#f5f6f8}
-header{position:fixed;top:0;left:0;right:0;height:52px;background:#fff;border-bottom:1px solid #e5e6eb;display:flex;align-items:center;padding:0 20px;gap:16px;z-index:10}
-header b{font-size:15px}.tab{border:0;background:none;font-size:14px;padding:16px 4px;cursor:pointer;color:#646a73;border-bottom:2px solid transparent;font-family:inherit}
-.tab.on{color:#B4111B;border-color:#B4111B;font-weight:700}
-#prd{display:flex;padding-top:52px}#toc{position:fixed;top:52px;bottom:0;width:240px;overflow:auto;background:#fff;border-right:1px solid #e5e6eb;padding:14px 10px;font-size:13px}
+#toc{position:fixed;top:0;bottom:0;width:240px;overflow:auto;background:#fff;border-right:1px solid #e5e6eb;padding:14px 10px;font-size:13px}
 #toc a{display:block;color:#3b3f46;text-decoration:none;padding:5px 8px;border-radius:4px;line-height:1.4}#toc a:hover{background:#f2f3f5}#toc a.h3{padding-left:20px;color:#646a73;font-size:12.5px}
-#doc{margin-left:240px;flex:1;padding:28px 40px 80px;max-width:1240px}#doc .inner{background:#fff;border-radius:8px;padding:32px 44px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+#doc{margin-left:240px;padding:28px 40px 80px;max-width:1240px}#doc .inner{background:#fff;border-radius:8px;padding:32px 44px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 #doc h1{font-size:26px}#doc h2{font-size:20px;margin-top:36px;padding-top:12px;border-top:1px solid #eee}#doc h3{font-size:16px}
 #doc table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:13px}#doc th,#doc td{border:1px solid #e5e6eb;padding:7px 10px;vertical-align:top;text-align:left}#doc th{background:#f7f8fa}
 #doc p,#doc li{font-size:14px;line-height:1.75}#doc img{max-width:100%}
-#proto{display:none;position:fixed;top:52px;left:0;right:0;bottom:0}#proto iframe{width:100%;height:100%;border:0;background:#fff}
-</style></head><body>
-<header><b>聊天室 Angpao 二期 · 官方红包后台派发</b></header>
-<div id="prd"><nav id="toc"></nav><main id="doc"><div class="inner"><h1 id="聊天室-angpao-二期-prd-官方红包后台派发">聊天室 Angpao 二期 PRD · 官方红包后台派发</h1>
+</style></head><body><nav id="toc"></nav><main id="doc"><div class="inner"><h1 id="聊天室-angpao-二期-prd-官方红包后台派发">聊天室 Angpao 二期 PRD · 官方红包后台派发</h1>
 <p><time data-atom="date" datetime="2026-11-27">2026-11-27</time> · <span data-atom="mention" data-principal="u_dBbiRDzmjtN8ZoxrDu6qRg">Johnny</span></p>
 <p>二期在一期（V1.0–V1.2）玩家红包链路的基础上，新增「官方红包」：由后台按任务定时派发到聊天室，费用走活动预算。本文未提及的规则均沿用一期。</p>
 <h2 id="版本记录">版本记录</h2>
@@ -61,6 +55,11 @@ header b{font-size:15px}.tab{border:0;background:none;font-size:14px;padding:16p
 <table><thead><tr><th>字段</th><th>规则</th></tr></thead><tbody><tr><td>领取次数限制</td><td>开关。只统计本任务的官方红包，每天 00:00 重置；前三名指定名单、机器人不计入</td></tr><tr><td>*次数分层 · 口径</td><td>表头下拉：今日 / 前 7 日 / 前 30 日 / 历史（注册至今累计），同时作用于充值和投注</td></tr><tr><td>*次数分层 · 档位</td><td>每档：充值 ≥ ₱、且 投注 ≥ ₱、可领次数；命名档位 1–5，最多 5 档；只能删最后一档</td></tr></tbody></table>
 <p>规则：</p>
 <ul><li><p>校验：充值、投注都不能低于上一档，且不能与上一档完全相同；次数不少于上一档；次数 &gt; 0。提示「档位 N 的充值、投注不能低于上一档」「档位 N 与上一档条件相同」</p></li><li><p>玩家充值、投注同时达标即按该档次数；当天升档立即生效，已领次数照算</p></li><li><p>按成功领取计次；未抢到、拦截、上限提示都不占次数</p></li><li><p>达到上限时红包照常展示、照常能拆，拆开后提示</p></li><li><p>未达到档位 1 的玩家可领次数为 0。前端提示均在拆开后弹出：未达档位 1「Claims not unlocked yet」；已用完本档次数且未到最高档「Today’s claim limit reached」+ 升档引导；最高档用完「Today’s claim limit reached — Come back tomorrow!」。口径为前 7 日 / 前 30 日 / 历史时，文案中 today 换成对应说法，重置时间仍为每天 00:00。</p></li></ul>
+<p><strong>超过次数的提示（拆开后弹出）</strong></p>
+<p>入口、卡片、列表不提示，红包照常能点能拆，拆开后弹出以下提示：</p>
+<table><thead><tr><th>场景</th><th>标题</th><th>说明</th><th>按钮</th></tr></thead><tbody><tr><td>未达档位 1（0 次）</td><td>Claims not unlocked yet</td><td>Reach Tier 1 to claim this Angpao. {动作} to unlock {n1} claims per day.</td><td>Deposit now ›</td></tr><tr><td>次数上限（未到最高档）</td><td>Today’s claim limit reached</td><td>You’ve used all {n} claims today. {动作} to unlock {next} claims per day.</td><td>Deposit now ›</td></tr><tr><td>次数上限（最高档）</td><td>Today’s claim limit reached</td><td>You’ve used all {n} claims today — the highest tier. Come back tomorrow!</td><td>Got it</td></tr></tbody></table>
+<p>明细行：Claimed today {used} / {n}；Your tier Tier {k}（未达档位 1 时为 Not reached）；Deposits ({口径}) ₱{dep}；Bets ({口径}) ₱{bet}；Next tier ₱{nextDep} deposit + ₱{nextBet} bets → {next} claims（最高档不显示）；Resets Daily at 00:00。</p>
+<p>{动作}：充值、投注都差 → Deposit ₱x more and bet ₱y more；只差一项则只写该项。明细行口径：Deposits / Bets (today / last 7 days / last 30 days)；选「历史」时显示 Total deposits / Total bets。口径为前 7 日 / 前 30 日 / 历史时，标题与说明中的 today 换成对应说法，重置时间仍为每天 00:00。</p>
 <h2 id="h-红包内容与金额分配">H. 红包内容与金额分配</h2>
 <p><strong>H.1 红包内容</strong></p>
 <table><thead><tr><th>字段</th><th>规则</th></tr></thead><tbody><tr><td>*红包类型</td><td>拼手气 / 普通，输入与精度规则同一期 E</td></tr><tr><td>*总金额 / 单份金额</td><td>拼手气填总金额（正整数）；普通填单份金额，总金额自动计算</td></tr><tr><td>*红包个数</td><td>正整数；开前三名时 ≥ 4</td></tr><tr><td>前三名指定</td><td>见 H.2；仅拼手气，红包类型选「普通」时隐藏</td></tr><tr><td>*奖励档位</td><td>见 H.3；仅拼手气，红包类型选「普通」时隐藏</td></tr><tr><td>*红包封面</td><td>与红包配置「红包封面」同一组件：最多 10 个，可上传、编辑（重新上传替换图片）、删除（至少保留 1 个）；点击封面选为本任务使用的封面，选中的标「已选」；新建任务时带入红包配置当前的封面作为初始列表并默认选中其默认封面，之后各自独立维护；建议 WebP 格式，尺寸由 UI 提供</td></tr><tr><td>祝福语</td><td>选填，最多 100 字符；不填显示「Good luck!」</td></tr></tbody></table>
@@ -118,7 +117,7 @@ header b{font-size:15px}.tab{border:0;background:none;font-size:14px;padding:16p
 <h2 id="m-边界与异常">M. 边界与异常</h2>
 <table><thead><tr><th>#</th><th>场景</th><th>预期处理</th></tr></thead><tbody><tr><td>M.1</td><td>到点时活动预算不足</td><td>不发出，发送记录记「失败：预算不足」，不自动补发</td></tr><tr><td>M.2</td><td>到点时任务被关闭 / 删除 / 已过生效期</td><td>不发出</td></tr><tr><td>M.3</td><td>同一时间点多个任务</td><td>只发送总金额最大的一个（见 F.5），其余记「跳过」</td></tr><tr><td>M.4</td><td>发出后修改任务 / 名单 / 领取规则</td><td>已发出红包按发出时快照，修改只对之后的红包生效</td></tr><tr><td>M.5</td><td>普通份额抢完时前三名仍有剩余</td><td>机器人开启则回收；关闭则前三名保留给名单用户</td></tr><tr><td>M.6</td><td>同一玩家同时在指定名单且档位达标</td><td>只参与前三名，不参与档位和随机</td></tr><tr><td>M.7</td><td>多人同时抢同一档最后一份</td><td>原子出队，失败者转随机池</td></tr><tr><td>M.8</td><td>领取时刚好跨过 00:00</td><td>次数按服务端领取成功时间归属当日</td></tr><tr><td>M.9</td><td>当天充值后升档</td><td>立即按新档次数，已领次数照算</td></tr></tbody></table>
 <h2 id="n-测试验收">N. 测试验收</h2>
-<table><thead><tr><th>#</th><th>验收项</th><th>标准</th></tr></thead><tbody><tr><td>N.1</td><td>任务调度</td><td>按每天 / 每周 / 每月规则准时发出，生效期外、关闭时不发；一次到点只发一个</td></tr><tr><td>N.2</td><td>金额分配</td><td>三池合计 = 总额；前三名在比例区间内；档位在金额区间内；单份 ≤ 30%</td></tr><tr><td>N.3</td><td>表单校验</td><td>P 表单控件规则（含 H.2、H.3、G.2）各校验生效，不通过无法保存</td></tr><tr><td>N.4</td><td>前三名</td><td>只有指定名单能领；普通份额抢完时机器人领取剩余名次且不计入报表</td></tr><tr><td>N.5</td><td>领取门槛</td><td>未达标弹 Unlock Angpaos，门槛值与任务配置一致</td></tr><tr><td>N.6</td><td>领取次数</td><td>按档位给次数，成功才计次，00:00 重置；上限提示文案与配置一致</td></tr><tr><td>N.7</td><td>C 端展示</td><td>入口、卡片、列表、详情、播报状态同步；Chat tab 动效条件正确</td></tr><tr><td>N.8</td><td>报表</td><td>各报表口径不含机器人</td></tr></tbody></table>
+<table><thead><tr><th>#</th><th>验收项</th><th>标准</th></tr></thead><tbody><tr><td>N.1</td><td>任务调度</td><td>按每天 / 每周 / 每月规则准时发出，生效期外、关闭时不发；一次到点只发一个</td></tr><tr><td>N.2</td><td>金额分配</td><td>三池合计 = 总额；前三名在比例区间内；档位在金额区间内；单份 ≤ 30%</td></tr><tr><td>N.3</td><td>表单校验</td><td>O 表单控件规则（含 H.2、H.3、G.2）各校验生效，不通过无法保存</td></tr><tr><td>N.4</td><td>前三名</td><td>只有指定名单能领；普通份额抢完时机器人领取剩余名次且不计入报表</td></tr><tr><td>N.5</td><td>领取门槛</td><td>未达标弹 Unlock Angpaos，门槛值与任务配置一致</td></tr><tr><td>N.6</td><td>领取次数</td><td>按档位给次数，成功才计次，00:00 重置；上限提示文案与配置一致</td></tr><tr><td>N.7</td><td>C 端展示</td><td>入口、卡片、列表、详情、播报状态同步；Chat tab 动效条件正确</td></tr><tr><td>N.8</td><td>报表</td><td>各报表口径不含机器人</td></tr></tbody></table>
 <h2 id="o-表单控件规则">O. 表单控件规则</h2>
 <p>适用于本期所有后台表单。前端校验只为体验，<strong>服务端必须按同一套规则再校验一次</strong>，以服务端结果为准。标「建议值」的上下限待业务确认。</p>
 <p><strong>O.1 通用规则</strong></p>
@@ -139,9 +138,5 @@ header b{font-size:15px}.tab{border:0;background:none;font-size:14px;padding:16p
 <p>搜索框最长 30 字符，去首尾空格后模糊匹配；日期范围结束不早于开始、最长 90 天（建议值）；点「搜索」才生效，「重置」恢复默认；无结果显示「暂无数据」；导出单次最多 10,000 条（建议值），超出提示缩小范围。</p>
 <p><strong>O.9 极限用例</strong></p>
 <table><thead><tr><th>用例</th><th>预期</th></tr></thead><tbody><tr><td>拼手气 ₱1 × 100 个</td><td>通过（每份 ₱0.01）</td></tr><tr><td>拼手气 ₱1 × 101 个</td><td>拦截：每份至少 ₱0.01</td></tr><tr><td>拼手气 ₱1,000,000 × 1,000,000 个，开前三名 + 5 档</td><td>通过；预算分配快速刷新不卡顿</td></tr><tr><td>红包个数填 1,000,001</td><td>拦截：红包个数不能超过 1,000,000</td></tr><tr><td>拼手气 ₱9,999 × 1,000,000 个</td><td>拦截：总金额不能低于 ₱10,000.00</td></tr><tr><td>开前三名，个数 4，档位 1 份</td><td>拦截：红包个数至少需要 5 个</td></tr><tr><td>个数 9（无 30% 限制）改为 10</td><td>前三名比例、档位金额立即按 30% 重校验</td></tr><tr><td>总金额 ₱10，第 3 名 0.1%</td><td>拦截：第 3 名不足 ₱0.01</td></tr><tr><td>生效期仅今天，时间点都已过</td><td>拦截：生效期内没有可发送的时间</td></tr><tr><td>每月只选 31 号，生效期 2/1–2/28</td><td>拦截同上</td></tr><tr><td>每天 48 个时间点 × 366 天</td><td>通过；发送次数 17,568，预算合计正确显示（千分位）</td></tr><tr><td>粘贴「１０，０００.５６７」到金额</td><td>规范为 10000.56</td></tr><tr><td>任务名称粘贴 40 个字符 / 含 emoji / 含 &lt;script&gt;</td><td>截断到 30；emoji 计 1；原样保存、转义展示</td></tr><tr><td>两个管理员同时新建同名任务</td><td>后保存者提示任务名称已存在</td></tr><tr><td>两个管理员同时编辑同一任务</td><td>后保存者提示已被修改，需刷新</td></tr><tr><td>发送前 10 秒保存修改</td><td>本次按新配置发送</td></tr><tr><td>保存时断网</td><td>提示失败，表单内容保留，可重试，不产生重复任务</td></tr><tr><td>名单粘贴 501 个账号</td><td>拦截：单次最多 500 个</td></tr></tbody></table>
-</div></main></div>
-
-
-<script>
-var toc=document.getElementById('toc'),n=0;document.querySelectorAll('#doc h1,#doc h2,#doc h3,#doc p>strong:only-child').forEach(function(h){var el=h.tagName==='STRONG'?h.parentNode:h;if(!el.id)el.id='s'+(n++);var a=document.createElement('a');a.href='#'+el.id;a.textContent=h.textContent;if(h.tagName==='H3'||h.tagName==='STRONG')a.className='h3';toc.appendChild(a);});
-</script></body></html>
+</div></main>
+<script>var toc=document.getElementById('toc'),n=0;document.querySelectorAll('#doc h1,#doc h2,#doc h3,#doc p>strong:only-child').forEach(function(h){var el=h.tagName==='STRONG'?h.parentNode:h;if(!el.id)el.id='s'+(n++);var a=document.createElement('a');a.href='#'+el.id;a.textContent=h.textContent;if(h.tagName==='H3'||h.tagName==='STRONG')a.className='h3';toc.appendChild(a);});</script></body></html>
