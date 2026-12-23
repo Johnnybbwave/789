@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出款渠道自动切换原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f9fb;color:#17343d;font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #e08a00;outline-offset:2px}
+header{background:#17606f;color:#fff;padding:13px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-weight:600}
+.proto{background:#fff;color:#17606f;font-size:12px;padding:2px 8px;border-radius:4px}
+.sim{background:#fff6e6;border-bottom:1px solid #f0d9ae;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.sim strong{color:#7a4200}
+.wrap{display:flex;min-height:calc(100vh - 110px)}
+nav{flex:0 0 200px;background:#eaf6f4}
+nav .h{padding:16px 20px 10px;font-weight:600}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 20px 12px 34px}
+nav button:hover{background:#d9eeea}
+nav button.on{background:#0f766e;color:#fff;font-weight:600}
+nav .off{padding:12px 20px 12px 34px;color:#52666d}
+main{flex:1;min-width:0}
+.crumb{background:#fff;padding:13px 20px;border-bottom:1px solid #e3ecec}
+.body{padding:0 20px 28px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 32px;border-bottom:2px solid #dfe9ea;margin-bottom:18px}
+.tabs button,.tabs span{border:0;background:none;padding:16px 0 12px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-2px}
+.tabs span{color:#52666d}
+.tabs button.on{color:#0f766e;border-color:#0f766e}
+.card{background:#fff;border:1px solid #e3ecec;border-radius:6px;padding:20px;margin-bottom:18px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:16px}
+h1{margin:0;font-size:19px}h2{margin:0;font-size:16px}
+.hint{font-size:12px;color:#52666d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:20px 30px}
+.f{display:flex;flex-direction:column;gap:7px;font-weight:600}
+.f .hint,.f input,.f select,.f textarea{font-weight:400}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid #b7c9cb;border-radius:4px;padding:8px 11px;background:#fff;min-height:38px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#0f766e}
+input[type=radio]{width:18px;height:18px;accent-color:#0f766e}
+.b{border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:4px;padding:8px 16px;font-weight:600;min-height:38px}
+.b.p{background:#0f766e;color:#fff}.b.d{background:#b42318;border-color:#b42318;color:#fff}
+.b:disabled,.l:disabled{background:#e6eced;border-color:#e6eced;color:#52666d;cursor:not-allowed}
+.l{border:0;background:none;color:#0f766e;font-weight:600;padding:6px 7px;border-radius:4px}
+.l.r{color:#b42318}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 9px;text-align:center;border-bottom:1px solid #e3ecec}
+thead th{background:#f4f8f8;color:#52666d;font-weight:600;white-space:nowrap}
+tbody tr:last-child>*{border-bottom:0}
+.c{display:inline-block;font-size:12px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.ok{background:#e9f6ee;color:#13703a}.bad{background:#fdeeee;color:#b42318}.warn{background:#fff3e0;color:#8f4a00}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:18px}
+.filters label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#52666d}
+.filters select,.filters input{font-size:13px;color:#17343d;min-width:118px}
+dialog{border:0;border-radius:6px;padding:26px;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;color:#17343d}
+dialog::backdrop{background:rgba(20,45,52,.6)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;align-items:center;gap:10px;border:1px solid #cfdddd;border-radius:4px;padding:8px 12px}
+.row strong{flex:1}
+.act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.info{background:#f0f7f6;border-radius:4px;padding:15px 17px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 22px}
+.full{grid-column:1/-1}
+.chk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;border-bottom:1px solid #e3ecec;padding:11px 0}
+.chk>div{flex:1 1 260px}
+.chk label{display:flex;align-items:center;gap:6px;min-height:32px}
+.err{color:#b42318;font-size:13px;min-height:20px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#17343d;color:#fff;border-radius:4px;padding:12px 20px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+dialog.wide{width:min(960px,calc(100vw - 32px))}
+dialog.rg{width:min(420px,calc(100vw - 32px));padding:20px;border-radius:3px}
+.rg .stack{gap:12px}
+.x{border:0;background:none;color:#52666d;width:32px;height:32px;padding:8px;display:flex}
+.rgt{border:1px solid #e6e9f0;border-radius:6px;overflow:hidden}
+.rgt th,.rgt td{text-align:left;padding:9px 14px}
+.rgt thead th{background:#f5f7fa;font-weight:400}.rgt thead th:first-child{padding-left:44px}
+.rgt td{background:#fafcff}.rgt td:nth-child(2){padding-left:0}
+.rgt th:last-child,.rgt td:last-child{text-align:right}.rgt td strong{color:#2f7d12}
+.no{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#e8f2ff;color:#1a6fd4;font-size:12px;align-items:center;justify-content:center}
+.b.g{border-color:#cfdddd;color:#17343d;font-weight:500}
+@media(max-width:760px){.wrap{display:block}nav{display:flex;flex-wrap:wrap}nav .h,nav .off{display:none}nav button{width:auto;padding:12px 16px}}
+.qrow{display:flex;align-items:center;gap:6px}
+input.tg{appearance:none;-webkit-appearance:none;width:40px;height:20px;min-height:0;padding:0;margin:0;border:0;border-radius:10px;background:#7d9196;position:relative;cursor:pointer;transition:background .15s}
+input.tg::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+input.tg:checked{background:#0f766e}input.tg:checked::after{left:22px}
+@media(prefers-reduced-motion:reduce){input.tg,input.tg::after{transition:none}}
+code{font-family:Menlo,Consolas,monospace;font-size:12px;background:#f4f8f8;border:1px solid #d5e0e1;border-radius:4px;padding:2px 6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rq{color:#b42318;margin-right:4px}
+</style>
+</head>
+<body>
+<header><span>后台管理系统</span><span class="proto">原型，示例数据</span></header>
+<div class="sim" role="group" aria-label="原型演示操作">
+<strong>演示操作</strong>
+<select id="simBank" aria-label="选择银行或钱包"></select>
+<button class="b" data-a="simFail">模拟三方失败达到笔数</button>
+<button class="b" data-a="simBal">模拟三方账号余额不足</button>
+<span style="flex-basis:100%;height:0"></span>
+<strong>异常场景</strong>
+<button class="b" data-a="scNone">未设置备用渠道</button>
+<button class="b" data-a="scAll">备用渠道均不可用</button>
+<button class="b" data-a="scGcash">GCash 官方故障</button>
+<label style="display:flex;align-items:center;gap:8px"><strong>当前账号</strong><select id="role"><option value="1">指定账号（可修改）</option><option value="0">普通账号（只能查看）</option></select></label>
+<span class="hint">这一栏只用于演示，不是正式功能</span>
+</div>
+<div class="wrap">
+<nav aria-label="主菜单" id="nav"></nav>
+<main><div class="crumb" id="crumb"></div><div class="body" id="view"></div></main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+const ALL=['PayMongo','CoinPH','UnionBank','Dragonpay','Paycools','Starpay','MannyPay','168pay','GCash 原生'];
+const NAT='GCash 原生';
+const setCur=(b,c)=>{b.cur=c;b.prio=[c].concat(b.prio.filter(x=>x!==c))};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>n.toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const FEE={PayMongo:['₱7.00',true],Paycools:['₱5.00',true],Starpay:['₱8.00',true],MannyPay:['1%',true],UnionBank:['₱3.00',false]};
+let S,M,timer;
+const base=()=>{const bk=(name,cur,prio)=>({name,cur,prio,bad:[],paused:false,outage:false,q:0,auto:false,pay:true});
+return {banks:[bk('GCash','PayMongo',['PayMongo','Paycools','MannyPay',NAT]),bk('paymaya','PayMongo',['PayMongo','Paycools']),bk('UB','Starpay',['Starpay','MannyPay','Paycools']),bk('GoTyme','Starpay',['Starpay','MannyPay']),bk('ChinaBank','MannyPay',['MannyPay','Starpay']),bk('BDO','Paycools',['Paycools','MannyPay']),bk('BPI','UnionBank',['UnionBank'])],
+bal:{PayMongo:1250000,CoinPH:300000,UnionBank:700000,Dragonpay:120000,Paycools:860000,Starpay:540000,MannyPay:480000,'168pay':260000,[NAT]:620000}}};
+function init(){
+S={page:'set',tab:'prio',on:true,fail:null,win:null,acc:'',
+seq:3,flt:{bank:'',ch:'',mode:'',from:'',to:''},q:{},
+rec:[{id:3,t:'2026-12-22 18:05:40',bank:'UB',from:'MannyPay',to:'Starpay',mode:'手动',why:'原渠道已恢复，切回',bal:480000,unk:0,n:0,op:'财务账号 A',st:'已确认',by:'财务账号 A',bt:'2026-12-22 18:06:02'},
+{id:2,t:'2026-12-22 15:32:08',bank:'UB',from:'Starpay',to:'MannyPay',mode:'自动',why:'三方账号余额不足',bal:150000,unk:1,n:6,op:'系统',st:'已确认',by:'财务账号 A',bt:'2026-12-22 15:36:20'},
+{id:1,t:'2026-12-21 20:14:52',bank:'BPI',from:'UnionBank',to:'',mode:'自动',why:'10 分钟内三方失败 10 笔，无备用渠道，仅告警',bal:700000,unk:2,n:12,op:'系统',st:'已确认',by:'财务账号 B',bt:'2026-12-21 20:21:10'}]};
+Object.assign(S,base());S.log=[];S.ro=false;S.def=null;S.d={rOn:true,rWin:'',rFail:'',rBal:'',rAcc:''};S.ready=false;S.ff={k:'',ch:'',ty:''};S.fq={};S.fseq=6;
+S.fld=[['validation failed for transfer_validator.source_account_balance: insufficient','','我方银行余额不足','now'],['Transaction Channel Rejected','','三方异常无法支付','yes'],['mannypay rejected (http 400)','MannyPay','三方接口异常','yes'],['AC06: BlockedAccount','','用户收款账户被冻结或限制','no'],['AC03: InvalidCreditorAccountNumber','','用户收款账号错误','no'],['AM14: AmountExceedsAgreedLimit','','用户收款账户超出限额','no']].map((x,i)=>({id:i+1,key:x[0],ch:x[1],why:x[2],ty:x[3],by:'运营账号 A',t:'2026-12-23 14:00:00'}));S.balT=now();S.busy=false;M=null;
+}
+const B=n=>S.banks.find(b=>b.name===n);
+const low=c=>S.def!==null&&S.bal[c]<S.def;
+function setFloor(fn){const was=ALL.filter(low);fn();const hit=ALL.filter(c=>low(c)&&!was.includes(c));S.banks.filter(b=>hit.includes(b.cur)&&!b.paused).forEach(b=>autoSwitch(b,'三方账号余额不足',0,0))}
+const usable=(b,c)=>!b.bad.includes(c)&&!low(c);
+function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),4200)}
+function addRec(o){const r=Object.assign({id:++S.seq,t:now(),mode:'自动',op:'系统',st:'待确认',by:'',bt:'',unk:0,n:0},o);S.rec.unshift(r);return r}
+const ord=l=>l.join(' → ');
+function logIt(obj,before,after,by){if(before!==after)S.log.unshift({t:now(),by:by||'财务账号 A',obj,before,after})}
+function manual(b,to,why){const from=b.cur,o0=ord(b.prio);addRec({bank:b.name,from,to,mode:'手动',why,bal:S.bal[from],op:'财务账号 A',st:'已确认',by:'财务账号 A',bt:now()});setCur(b,to);b.auto=false;b.paused=false;b.q=0;b.outage=false;b.bad=b.bad.filter(x=>x!==to);if(why!=='调整优先级')logIt(b.name+' 渠道优先级',o0,ord(b.prio))}
+function autoSwitch(b,why,n,unk){
+if(!b.pay)return;
+const from=b.cur;
+if(!S.on){addRec({bank:b.name,from,to:'',why:why+'，自动切换已关闭，仅告警',bal:S.bal[from],n,unk});return}
+const to=b.prio.find(c=>c!==from&&usable(b,c));
+if(to){setCur(b,to);b.auto=true;addRec({bank:b.name,from,to,why,bal:S.bal[from],n,unk});return}
+const none=b.prio.filter(c=>c!==from).length===0;
+if(!none){b.paused=true;b.q=n+5;b.outage=b.prio.includes(NAT)&&b.prio.every(c=>b.bad.includes(c))}
+addRec({bank:b.name,from,to:'',why:why+(none?'，无备用渠道，仅告警':b.prio.includes(NAT)&&b.prio.every(c=>b.bad.includes(c))?'，三方和原生渠道都异常，疑似 GCash 官方故障':'，备用渠道均不可用'),bal:S.bal[from],n,unk});
+}
+const opts=(a,v,first)=>(first!==undefined?'<option value="">'+first+'</option>':'')+a.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('');
+function render(){
+const pend=S.rec.filter(r=>r.st==='待确认').length;
+$('nav').innerHTML='<div class="h">提现管理</div><button data-a="page" data-v="set" class="'+(S.page==='set'?'on':'')+'">提现出款设置</button><div class="off">提现风控审核</div><div class="off">风控预警</div>';
+$('crumb').textContent=S.page==='set'?'位置 > 提现管理 > 提现出款设置':'位置 > 充值配置 > 绑定银行配置';
+const sb=$('simBank').value;$('simBank').innerHTML=opts(S.banks.filter(b=>b.pay).map(b=>b.name),sb||'GCash');
+if(S.page==='bank'){$('view').innerHTML='<div style="height:18px"></div>'+bankView();lock();return}
+$('view').innerHTML='<div class="tabs"><span>大额提现拆单设置</span><span>首次提款出款设置</span><span>每日提款限制设置</span><span>白名单用户配置</span><button data-a="tab" data-v="prio" class="'+(S.tab==='prio'?'on':'')+'">出款渠道配置</button><button data-a="tab" data-v="fld" class="'+(S.tab==='fld'?'on':'')+'">三方失败字段管理</button><button data-a="tab" data-v="rec" class="'+(S.tab==='rec'?'on':'')+'">出款渠道切换记录'+(pend?'（'+pend+' 条待确认）':'')+'</button></div>'+(S.tab==='prio'?prioView():S.tab==='rec'?recView():fldView());
+if(S.tab==='fld')frows();else lock();
+if(S.tab==='rec')rows();
+}
+function prioView(){
+const cell=(b,i)=>{const c=b.prio[i];if(!c)return i===1?'<span style="color:#b42318">无备用，仅告警</span>':'<span class="hint">未设置</span>';return c+(b.bad.includes(c)?' <span class="c bad">异常</span>':low(c)?' <span class="c bad">余额不足</span>':'')};
+return '<section class="card" style="position:relative"><div class="top"><h2>切换规则</h2><span style="display:flex;gap:10px"><button class="b" data-a="logs">修改记录</button><button class="b p" data-a="saveRule">保存</button></span></div><div class="grid"><label class="f">自动切换总开关<span style="display:flex;gap:8px;align-items:center;height:38px;font-weight:400"><input type="checkbox" role="switch" class="tg" id="rOn" aria-label="自动切换总开关"'+(S.d.rOn?' checked':'')+'><span id="rOnT">'+(S.d.rOn?'已开启':'已关闭')+'</span></span><span class="hint">关闭后只告警，不切换渠道</span></label><div class="f"><div class="qrow"><span id="rfl"><b class="rq" aria-hidden="true">*</b>三方失败触发条件</span><button type="button" class="b p" data-a="tab" data-v="fld" style="min-height:0;padding:4px 12px;margin:-5px 0 -4px 4px;font-size:13px">失败字段管理</button></div><span style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="number" id="rWin" min="1" aria-label="统计时间（分钟）" style="width:72px" required placeholder="必填" value="'+esc(S.d.rWin)+'">分钟内失败<input type="number" id="rFail" min="1" aria-label="失败笔数" style="width:72px" required placeholder="必填" value="'+esc(S.d.rFail)+'">笔</span><span class="hint">按「银行 / 钱包 + 渠道」统计，中间有成功也不清零</span></div><label class="f"><span><b class="rq" aria-hidden="true">*</b>三方账号余额下限（PHP）</span><input type="number" id="rBal" min="0" required placeholder="必填，请输入金额" value="'+esc(S.d.rBal)+'"><span class="hint">所有渠道通用，低于该金额立即切换</span></label><label class="f"><span><b class="rq" aria-hidden="true">*</b>财务通知账号</span><input type="text" id="rAcc" required placeholder="必填，请输入账号" value="'+esc(S.d.rAcc)+'"><span class="hint">切换后强制弹窗，未确认会持续提醒</span></label></div><div class="err" id="rErr" role="alert"></div></section>'
++'<section class="card"><div class="top"><h2>渠道优先级</h2><span class="hint">优先级 1 与「绑定银行配置」选中的代付渠道保持同步，数字越小越优先</span></div><div class="sc"><table style="min-width:1080px"><thead><tr><th>银行 / 钱包</th><th>优先级 1（当前使用）</th><th>优先级 2</th><th>优先级 3</th><th>优先级 4</th><th>操作</th></tr></thead><tbody>'
++S.banks.filter(b=>b.pay).map(b=>'<tr><th>'+b.name+'</th><td><strong>'+cell(b,0)+'</strong> '+(b.paused?'<span class="c bad">已暂停出款，待出款 '+b.q+' 笔</span>':b.auto?'<span class="c warn">已自动切换</span>':'')+'</td><td>'+cell(b,1)+'</td><td>'+cell(b,2)+'</td><td>'+cell(b,3)+(b.prio.length>4?' <span class="hint">另有 '+(b.prio.length-4)+' 个</span>':'')+'</td><td style="white-space:nowrap"><button class="l" data-a="edit" data-v="'+b.name+'" aria-label="编辑 '+b.name+' 优先级">调整优先级</button><button class="l" data-a="sw" data-v="'+b.name+'" aria-label="'+b.name+' 手动切换">手动切换</button>'+(b.paused?'<button class="l" data-a="resume" data-v="'+b.name+'">恢复出款</button>':'')+'</td></tr>').join('')
++'</tbody></table></div></section><section class="card"><div class="top"><h2>三方账号余额</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px"><span class="hint">更新时间：'+S.balT+'</span><button class="b p" data-a="refresh"'+(S.busy?' disabled':'')+'>'+(S.busy?'刷新中…':'刷新余额')+'</button></div></div><div class="sc"><table style="min-width:820px"><thead><tr><th>代付渠道</th><th>可用余额（PHP）</th><th>余额状态</th><th>手续费模式</th><th>金额区间</th><th>手续费值</th></tr></thead><tbody>'
++ALL.map(c=>{const e=FEE[c],no='<span class="hint">未配置</span>';return '<tr><th>'+c+'</th><td>'+money(S.bal[c])+'</td><td>'+(S.def===null?'<span class="hint">未设下限</span>':'<span class="c '+(low(c)?'bad">低于下限':'ok">充足')+'</span>')+'</td><td>'+(e?'固定费率':no)+'</td><td>'+(e?'<button class="l" data-a="range" data-v="'+c+'" aria-label="查看 '+c+' 金额区间">查看区间(1)</button>':no)+'</td><td>'+(e?e[0]+(e[1]?'':' <span class="c warn">规则已停用</span>'):no)+'</td></tr>'}).join('')+'</tbody></table></div><div class="hint" style="margin-top:12px">余额低于切换规则里的下限时，使用该渠道的银行 / 钱包一起切换。手续费取自手续费规则中类型为「提款」的规则，这里只查看。</div></section>';
+}
+function recView(){const f=S.flt;
+return '<section class="card"><div class="filters"><label>开始日期<input type="date" data-f="from" value="'+f.from+'"></label><label>结束日期<input type="date" data-f="to" value="'+f.to+'"></label><label>银行 / 钱包<select data-f="bank">'+opts(S.banks.map(b=>b.name),f.bank,'全部')+'</select></label><label>代付渠道<select data-f="ch">'+opts(ALL,f.ch,'全部')+'</select></label><label>切换方式<select data-f="mode">'+opts(['自动','手动'],f.mode,'全部')+'</select></label><button class="b p" data-a="search" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>搜索</button><button class="b p" data-a="clear">重置</button></div><div class="sc"><table style="min-width:1080px"><thead><tr><th>切换时间</th><th>银行 / 钱包</th><th>原渠道</th><th>新渠道</th><th>方式</th><th>触发原因</th><th>触发时余额</th><th>待查单</th><th>操作人</th><th>财务确认</th></tr></thead><tbody id="rows"></tbody></table></div><div class="top" style="margin:14px 0 0"><span class="hint">余额为原渠道触发时的可用余额（PHP）。记录只能查看，不能修改或删除。</span><span class="hint" id="cnt"></span></div></section>'}
+function list(){const f=S.q;return S.rec.filter(r=>(!f.bank||r.bank===f.bank)&&(!f.ch||r.from===f.ch||r.to===f.ch)&&(!f.mode||r.mode===f.mode)&&(!f.from||r.t.slice(0,10)>=f.from)&&(!f.to||r.t.slice(0,10)<=f.to))}
+function rows(){const l=list();$('cnt').textContent='共 '+l.length+' 条';
+$('rows').innerHTML=l.map(r=>'<tr><td>'+r.t.replace(' ','<br>')+'</td><td>'+r.bank+'</td><td>'+r.from+'</td><td>'+(r.to?'<strong>'+r.to+'</strong>':'<span class="c bad">未切换</span>')+'</td><td>'+r.mode+'</td><td style="max-width:230px">'+esc(r.why)+'</td><td>'+money(r.bal)+'</td><td>'+r.unk+' 笔</td><td>'+r.op+'</td><td>'+(r.st==='待确认'?'<button class="b" data-a="open">去确认</button>':'<span class="c ok">'+r.st+'</span><br><span class="hint">'+r.by+'<br>'+r.bt+'</span>')+'</td></tr>').join('')||'<tr><td colspan="10">没有符合条件的记录</td></tr>'}
+const TY={yes:['计入失败','bad'],now:['计入并立即切换','bad'],no:['不计入','ok']};
+const same=(a,b)=>a.key.toLowerCase()===b.key.toLowerCase()&&a.ch===b.ch;
+const tyOpt=v=>Object.keys(TY).map(k=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+TY[k][0]+'</option>').join('');
+function fldView(){const f=S.ff;return '<section class="card"><div class="filters"><label>三方返回字段 / 失败原因<input type="text" data-g="k" value="'+esc(f.k)+'" style="width:230px" placeholder="输入关键字"></label><label>适用渠道<select data-g="ch">'+opts(ALL,f.ch,'全部')+'</select></label><label>判定<select data-g="ty"><option value="">全部</option>'+tyOpt(f.ty)+'</select></label><button class="b p" data-a="fs">搜索</button><button class="b p" data-a="fr">重置</button><span style="flex:1"></span><button class="b" data-a="imp">导入</button><button class="b p" data-a="fnew">新增字段</button></div><div class="sc"><table style="min-width:1040px"><thead><tr><th style="text-align:left">三方返回字段</th><th>适用渠道</th><th>失败原因</th><th>判定</th><th>更新人 / 时间</th><th>操作</th></tr></thead><tbody id="frows"></tbody></table></div><div class="top" style="margin:14px 0 0"><span class="hint">三方返回内容包含该字段即匹配，不区分大小写。没有收录的字段默认计入失败。</span><span class="hint" id="fcnt"></span></div></section>'}
+function frows(){const q=S.fq,k=(q.k||'').trim().toLowerCase(),l=S.fld.filter(x=>(!k||(x.key+' '+x.why).toLowerCase().includes(k))&&(!q.ch||x.ch===q.ch||!x.ch)&&(!q.ty||x.ty===q.ty));$('fcnt').textContent='共 '+l.length+' 条';
+$('frows').innerHTML=l.map(x=>'<tr><td style="text-align:left;max-width:360px"><code>'+esc(x.key)+'</code></td><td>'+(x.ch||'全部渠道')+'</td><td>'+esc(x.why)+'</td><td><span class="c '+TY[x.ty][1]+'">'+TY[x.ty][0]+'</span></td><td>'+x.by+'<br><span class="hint">'+x.t+'</span></td><td style="white-space:nowrap"><button class="l" data-a="fedit" data-v="'+x.id+'" aria-label="编辑 '+esc(x.key)+'">编辑</button><button class="l r" data-a="fdel" data-v="'+x.id+'" aria-label="删除 '+esc(x.key)+'">删除</button></td></tr>').join('')||'<tr><td colspan="6">没有符合条件的字段</td></tr>';lock()}
+function fldM(id){const x=S.fld.find(y=>y.id===+id)||{key:'',ch:'',why:'',ty:'yes'};M={type:'fld',id:x.id,html:()=>'<h1 id="dt">'+(x.id?'编辑':'新增')+'三方失败字段</h1><label class="f">三方返回字段<textarea id="fk" rows="2" placeholder="例如 AC06: BlockedAccount">'+esc(x.key)+'</textarea></label><div class="grid"><label class="f">适用渠道<select id="fc">'+opts(ALL,x.ch,'全部渠道')+'</select></label><label class="f">判定<select id="ft">'+tyOpt(x.ty)+'</select></label></div><label class="f">失败原因<input type="text" id="fw" value="'+esc(x.why)+'"></label>'+foot('fsave')};show()}
+function delM(id){const x=S.fld.find(y=>y.id===+id);M={type:'del',id:x.id,html:()=>'<h1 id="dt">删除三方失败字段</h1><div style="overflow-wrap:anywhere"><code>'+esc(x.key)+'</code></div><span>删除后，再返回该字段会按未收录处理，默认计入失败。</span><div class="act"><button class="b" data-a="close">取消</button><button class="b d" data-a="fdelok">删除</button></div>'};show()}
+function impM(){M={type:'imp',html:()=>'<h1 id="dt">导入三方失败字段</h1><div class="info" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center"><span>请按模板填写，每行一个字段</span><button class="b" data-a="tpl">下载模板</button></div><label class="f">选择文件（CSV）<input type="file" id="ff" accept=".csv,text/csv" style="font-weight:400"></label><span class="hint">判定可填：计入失败、计入并立即切换、不计入。适用渠道留空表示全部渠道。字段和渠道都相同时，更新原有记录。</span>'+foot('fimp')};show()}
+function csvRows(t){const o=[];let w=[],c='',q=false;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){w.push(c);c=''}else if(h==='\n'){w.push(c);o.push(w);w=[];c=''}else if(h!=='\r')c+=h}if(c||w.length){w.push(c);o.push(w)}return o.filter(x=>x.some(y=>y.trim()))}
+function putFld(n){const o=S.fld.find(x=>same(x,n));Object.assign(n,{by:'运营账号 A',t:now()});if(o){Object.assign(o,n);return false}n.id=++S.fseq;S.fld.unshift(n);return true}
+function bankView(){return '<section class="card"><div class="top"><h2>绑定银行配置</h2><button class="b" data-a="goPrio">返回出款渠道配置</button></div><div class="sc"><table style="min-width:640px"><thead><tr><th>银行名称</th><th>状态</th><th>是否代付</th><th>代付渠道</th><th>操作</th></tr></thead><tbody>'+S.banks.map(b=>'<tr><th>'+b.name+'</th><td><span class="c ok">正常</span></td><td>'+(b.pay?'是':'否')+'</td><td>'+(b.pay?'<strong>'+b.cur+'</strong>':'<span class="hint">未代付</span>')+'</td><td><button class="l" data-a="bank" data-v="'+b.name+'" aria-label="编辑 '+b.name+' 银行配置">编辑</button></td></tr>').join('')+'</tbody></table></div></section>'}
+function show(){const d=$('dlg');if(!M){if(d.open)d.close();return}d.className=M.cls||'';d.innerHTML='<div class="stack">'+M.html()+'</div>';if(!d.open)d.showModal()}
+const close=()=>{M=null;show();render();next()};
+const foot=a=>'<div class="err" id="err" role="alert"></div><div class="act"><button class="b" data-a="close">取消</button><button class="b p" data-a="'+a+'">确定</button></div>';
+const err=m=>{$('err').textContent=m};
+function editM(n){const b=B(n);M={type:'edit',b,l:b.prio.slice(),html:()=>'<h1 id="dt">调整渠道优先级</h1><div>银行 / 钱包：<strong>'+n+'</strong>　当前使用：<strong>'+b.cur+'</strong></div>'+M.l.map((c,i)=>'<div class="row"><span>优先级 '+(i+1)+'</span><strong>'+c+'</strong><button class="l" data-a="mv" data-i="'+i+'" data-d="-1"'+(i?'':' disabled')+'>上移</button><button class="l" data-a="mv" data-i="'+i+'" data-d="1"'+(i<M.l.length-1?'':' disabled')+'>下移</button></div>').join('')+'<div class="info" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center"><span>需要取消该方式代付，请到「绑定银行配置」编辑</span><button class="b" data-a="goBank" data-v="'+n+'">去编辑银行配置</button></div><span class="hint">优先级 1 是当前使用的渠道。更换优先级 1 会立即切换，并同步选中到「绑定银行配置」；只调整其他顺序不会换渠道。</span>'+foot('saveEdit')};show()}
+function bankM(n){const b=B(n);M={type:'bank',b,html:()=>'<h1 id="dt">编辑银行配置</h1><div class="grid"><label class="f">银行名称<input type="text" value="'+n+'" readonly></label><div class="f" role="radiogroup" aria-label="是否代付">是否代付<span style="display:flex;gap:22px;align-items:center;height:38px;font-weight:400"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="bpay" value="1"'+(b.pay?' checked':'')+'>是</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="bpay" value="0"'+(b.pay?'':' checked')+'>否</label></span></div></div><fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;padding:0 0 10px">代付渠道</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px">'+ALL.filter(c=>c!==NAT||n==='GCash').map(c=>'<label style="display:flex;align-items:center;gap:8px;min-height:40px"><input type="radio" name="bch" value="'+c+'"'+(c===b.cur?' checked':'')+'>'+c+'</label>').join('')+'</div></fieldset><span class="hint">是否代付选「否」后，该银行 / 钱包不再走三方代付，也不参与自动切换。选中的代付渠道就是优先级 1，保存后立即切换，并同步到「出款渠道配置」。其他原有字段保持不变，此处省略。</span>'+foot('saveBank')};show()}
+function swM(n){const b=B(n);M={type:'sw',b,html:()=>'<h1 id="dt">手动切换渠道</h1><div>银行 / 钱包：<strong>'+n+'</strong>　当前使用：<strong>'+b.cur+'</strong></div><label class="f">切换到<select id="swTo">'+'<option value="">请选择代付渠道</option>'+b.prio.filter(c=>c!==b.cur).map(c=>'<option value="'+c+'"'+(low(c)?' disabled':'')+'>'+c+(low(c)?'（余额不足）':b.bad.includes(c)?'（曾异常，请先确认已恢复）':'')+'</option>').join('')+'</select></label><label class="f">切换原因<textarea id="swWhy" rows="2"></textarea></label><span class="hint">切换后该渠道成为优先级 1，并同步选中到「绑定银行配置」。只对新提款生效。结果未知的订单仍按原渠道查单。</span>'+foot('saveSw')};show()}
+function rangeM(c){M={type:'range',cls:'rg',html:()=>'<div style="display:flex;justify-content:space-between;align-items:center"><h1 id="dt" style="font-weight:500">金额区间</h1><button class="x" data-a="close" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div><div style="color:#52666d;margin-top:14px">共 <strong style="color:#1a6fd4">1</strong> 个阶梯</div><div class="rgt"><table><thead><tr><th colspan="2">金额区间</th><th>手续费值</th></tr></thead><tbody><tr><td style="width:44px"><span class="no">1</span></td><td>₱0.00 以上</td><td><strong>'+FEE[c][0]+'</strong></td></tr></tbody></table></div><div class="act" style="margin-top:20px"><button class="b g" data-a="close">关闭</button></div>'};show()}
+function next(){if(M)return;const p=S.rec.filter(r=>r.st==='待确认');if(p.length)confM(p[p.length-1],p.length)}
+function confM(r,n){const b=B(r.bank);
+M={type:'conf',force:true,r,b,html(){return '<div><h1 id="dt">'+(r.to?'出款渠道已自动切换，请确认':'出款渠道异常，未能切换')+'</h1><span class="hint">确认前无法关闭'+(n>1?'，还有 '+(n-1)+' 条待处理':'')+'</span></div><div class="info"><span>银行 / 钱包：<strong>'+r.bank+'</strong></span><span>触发时间：<strong>'+r.t+'</strong></span><span>原渠道：<strong>'+r.from+'</strong></span><span>新渠道：<strong>'+(r.to||'未切换')+'</strong></span><span>受影响订单：<strong>'+r.n+' 笔</strong></span><span class="full">原因：<strong>'+esc(r.why)+'</strong></span>'+(r.unk?'<span class="full" style="color:#b42318">其中 <strong>'+r.unk+' 笔结果未知</strong></span>':'')+'</div>'+'<div class="act"><button class="b p" data-a="cOk">'+(r.to?'确认无误':'确认已知悉')+'</button></div>'}};show()}
+function settle(st){const r=M.r;r.st=st;r.by='财务账号 A';r.bt=now()}
+const rule=()=>(S.on?'开启':'关闭')+'，'+S.win+' 分钟内失败 '+S.fail+' 笔，余额下限 '+money(S.def)+'，通知 '+S.acc;
+const fs1=x=>x.key+'（'+(x.ch||'全部渠道')+'，'+TY[x.ty][0]+'）';
+function resM(n){const b=B(n);M={type:'res',b,html:()=>'<h1 id="dt">恢复出款</h1><div>银行 / 钱包：<strong>'+n+'</strong>　当前渠道：<strong>'+b.cur+'</strong>　待出款：<strong>'+b.q+' 笔</strong></div><span>'+(b.outage?'请先确认 GCash 官方已恢复正常。':'请先确认 '+b.cur+' 已恢复正常；如未恢复，请用「手动切换」更换渠道。')+'</span>'+foot('resOk')};show()}
+function logM(){M={type:'log',cls:'wide',html:()=>'<h1 id="dt">修改记录</h1><div class="sc"><table style="min-width:620px"><thead><tr><th>时间</th><th>修改人</th><th>修改内容</th><th>修改前</th><th>修改后</th></tr></thead><tbody>'+(S.log.map(x=>'<tr><td style="white-space:nowrap">'+x.t.replace(' ','<br>')+'</td><td style="white-space:nowrap">'+x.by+'</td><td>'+x.obj+'</td><td style="overflow-wrap:anywhere">'+esc(x.before)+'</td><td style="overflow-wrap:anywhere">'+esc(x.after)+'</td></tr>').join('')||'<tr><td colspan="5">还没有修改记录</td></tr>')+'</tbody></table></div><div class="act"><button class="b" data-a="close">关闭</button></div>'};show()}
+const WR=['saveRule','edit','sw','resume','fnew','fedit','fdel','imp','bank'];
+function lock(){if(!S.ro)return;document.querySelectorAll('#view [data-a]').forEach(x=>{if(WR.includes(x.dataset.a))x.disabled=true});['rOn','rWin','rFail','rBal','rAcc'].forEach(k=>{if($(k))$(k).disabled=true})}
+function scene(fn){if(!S.ready){S.page='set';S.tab='prio';render();return toast('请先填写并保存切换规则')}if(!S.on)return toast('请先开启自动切换总开关并保存');Object.assign(S,base());S.page='set';S.tab='prio';fn();render();next()}
+const why1=()=>S.win+' 分钟内三方失败 '+S.fail+' 笔';
+const A={
+scNone(){scene(()=>{const b=B('BPI');b.bad.push(b.cur);autoSwitch(b,why1(),S.fail+3,2)})},
+scAll(){scene(()=>{const b=B('UB');b.bad=b.prio.slice();autoSwitch(b,why1(),S.fail+3,3)})},
+scGcash(){scene(()=>{const b=B('GCash');setCur(b,NAT);b.bad=b.prio.slice();autoSwitch(b,why1(),S.fail+5,5)})},
+page(v){S.page=v;render()},tab(v){S.tab=v;render()},open(){next()},
+close(){close()},saveRule(){const n=Number($('rFail').value),w=Number($('rWin').value),a=$('rAcc').value.trim(),m=$('rBal').value;if([$('rWin').value,$('rFail').value,m,a].some(x=>!x)){$('rErr').textContent='请填写所有带 * 的必填项，填写并保存后规则才生效';return}if(!Number.isInteger(w)||w<1||!Number.isInteger(n)||n<1){$('rErr').textContent='分钟数和失败笔数需为大于 0 的整数';return}if(m===''||!(Number(m)>=0)){$('rErr').textContent='三方账号余额下限需为不小于 0 的金额';return}if(!a){$('rErr').textContent='请至少填写一个财务通知账号';return}const o=S.ready?rule():'未填写';S.on=$('rOn').checked;S.fail=n;S.win=w;S.acc=a;S.ready=true;setFloor(()=>{S.def=Number(m)});logIt('切换规则',o,rule());render();toast('切换规则已保存');next()},
+fs(){S.fq=Object.assign({},S.ff);frows()},fr(){S.ff={k:'',ch:'',ty:''};S.fq={};render()},fnew(){fldM(0)},fedit:fldM,fdel:delM,imp:impM,
+fsave(){const n={key:$('fk').value.trim().replace(/\s+/g,' '),ch:$('fc').value,why:$('fw').value.trim(),ty:$('ft').value},id=M.id;if(!n.key)return err('请填写三方返回字段');if(!n.why)return err('请填写失败原因');if(S.fld.some(x=>x.id!==id&&same(x,n)))return err('该渠道下已有相同字段，请直接编辑原有记录');const old=S.fld.find(x=>x.id===id);logIt('三方失败字段',old?fs1(old):'无',fs1(n),'运营账号 A');if(id)Object.assign(old,n,{by:'运营账号 A',t:now()});else putFld(n);close();toast('三方失败字段已保存')},
+fdelok(){logIt('三方失败字段',fs1(S.fld.find(x=>x.id===M.id)),'已删除','运营账号 A');S.fld=S.fld.filter(x=>x.id!==M.id);close();toast('三方失败字段已删除')},
+tpl(){const t='三方返回字段,适用渠道,失败原因,判定\r\nAC06: BlockedAccount,,用户收款账户被冻结或限制,不计入\r\nmannypay rejected (http 400),MannyPay,三方接口异常,计入失败\r\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='三方失败字段导入模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+fimp(){const file=$('ff').files[0];if(!file)return err('请选择要导入的文件');file.text().then(t=>{const l=csvRows(t);if(!l.length||l[0][0].trim()!=='三方返回字段')return err('文件格式不对，请使用下载的模板');const bad=[],ok=[];l.slice(1).forEach((x,i)=>{const [key,ch,why,tn]=[0,1,2,3].map(j=>(x[j]||'').trim()),c=ch?ALL.find(a=>a.toLowerCase()===ch.toLowerCase()):'',ty=Object.keys(TY).find(k=>TY[k][0]===tn);if(!key||!why||c===undefined||!ty)bad.push(i+2);else ok.push({key,ch:c,why,ty})});if(bad.length)return err('第 '+bad.join('、')+' 行有误，请检查必填项、渠道名称和判定。本次没有导入任何数据');if(!ok.length)return err('文件里没有可导入的数据');let a=0,u=0;ok.forEach(n=>{const old=S.fld.find(x=>same(x,n));logIt('三方失败字段（导入）',old?fs1(old):'无',fs1(n),'运营账号 A');putFld(n)?a++:u++});close();toast('导入完成：新增 '+a+' 条，更新 '+u+' 条')}).catch(()=>err('文件读取失败，请重新选择'))},
+edit:editM,sw:swM,range:rangeM,
+refresh(){if(S.busy)return;S.busy=true;render();setTimeout(()=>{setFloor(()=>ALL.forEach(c=>{S.bal[c]=Math.max(0,S.bal[c]-Math.floor(Math.random()*900)*5)}));S.busy=false;S.balT=now();render();toast('三方账号余额已更新');next()},800)},
+resume(v){resM(v)},
+resOk(){const b=M.b,q=b.q;if(low(b.cur))return err(b.cur+' 余额低于下限，请先手动切换渠道');logIt(b.name+' 出款状态','已暂停','已恢复');if(b.outage)b.bad=[];else b.bad=b.bad.filter(c=>c!==b.cur);b.outage=false;b.paused=false;b.q=0;close();toast(b.name+' 已恢复出款，'+q+' 笔待出款继续处理')},
+logs(){logM()},
+mv(v,e){const i=+e.dataset.i,j=i+ +e.dataset.d,l=M.l,x=l[i];l[i]=l[j];l[j]=x;show()},
+goBank(v){if(M.l.join()!==M.b.prio.join())return err('顺序有改动，请先点「确定」保存，再去编辑银行配置');M=null;show();S.page='bank';render();bankM(v)},
+bank:bankM,
+goPrio(){S.page='set';S.tab='prio';render()},
+saveBank(){const b=M.b,c=document.querySelector('[name=bch]:checked').value,pay=document.querySelector('[name=bpay]:checked').value==='1',ch=c!==b.cur;b.pay=pay;if(ch){if(pay)manual(b,c,'在绑定银行配置修改');else setCur(b,c)}close();toast(!pay?b.name+' 已取消代付，不再显示在出款渠道配置中':ch?b.name+' 已切换到 '+c+'，优先级 1 已同步':b.name+' 的配置已保存')},
+saveEdit(){const b=M.b,l=M.l,t=l[0],o=ord(b.prio);if(t!==b.cur){if(low(t))return err(t+' 余额低于下限，不能设为优先级 1');if(b.bad.includes(t))return err(t+' 曾异常，请用「手动切换」并填写原因');manual(b,t,'调整优先级');b.prio=l;logIt(b.name+' 渠道优先级',o,ord(l));close();return toast(b.name+' 已切换到 '+t+'，绑定银行配置已同步选中')}b.prio=l;logIt(b.name+' 渠道优先级',o,ord(l));close();toast('优先级已保存')},
+saveSw(){const t=$('swTo').value,w=$('swWhy').value.trim();if(!t)return err('请选择要切换到的渠道');if(!w)return err('请填写切换原因');const n=M.b.name;manual(M.b,t,w);close();toast(n+' 已切换到 '+t+'，银行配置页已同步')},
+cOk(){settle('已确认');close();toast('已确认，结果已写入出款渠道切换记录')},
+simFail(){if(!S.ready){S.page='set';S.tab='prio';render();return toast('请先填写并保存切换规则')}const b=B($('simBank').value);if(!b)return toast('没有可演示的银行 / 钱包');if(b.paused)return toast(b.name+' 已暂停出款，请先恢复');if(!b.bad.includes(b.cur))b.bad.push(b.cur);autoSwitch(b,S.win+' 分钟内三方失败 '+S.fail+' 笔',S.fail+3,3);render();next()},
+simBal(){if(!S.ready){S.page='set';S.tab='prio';render();return toast('请先填写并保存切换规则')}const b=B($('simBank').value);if(!b)return toast('没有可演示的银行 / 钱包');const c=b.cur;if(b.paused)return toast(b.name+' 已暂停出款，请先恢复');S.bal[c]=Math.floor(S.def*.5);if(!low(c))return toast('该渠道余额下限为 0，不会触发');S.banks.filter(x=>x.cur===c&&!x.paused).forEach(x=>autoSwitch(x,'三方账号余额不足',4,0));render();next()},
+search(){S.q=Object.assign({},S.flt);rows()},
+clear(){S.flt={bank:'',ch:'',mode:'',from:'',to:''};S.q={};render()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&!t.disabled)A[t.dataset.a](t.dataset.v,t)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='role'){S.ro=t.value==='0';render();toast(S.ro?'普通账号：只能查看，不能修改切换规则、优先级和失败字段':'指定账号：可以修改')}else if(t.id==='rOn')$('rOnT').textContent=t.checked?'已开启':'已关闭';else if(t.dataset.g)S.ff[t.dataset.g]=t.value;else if(t.dataset.f){S.flt[t.dataset.f]=t.value}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id in S.d)S.d[t.id]=t.type==='checkbox'?t.checked:t.value});
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();if(M&&!M.force)close()});
+$('dlg').addEventListener('close',()=>{if(M&&M.force)show()});
+init();render();
+})();
+</script>
+</body>
+</html>
