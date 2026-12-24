@@ -19,14 +19,14 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 </head>
 <body>
 <h1 id="出款渠道异常自动切换-prd">出款渠道异常自动切换 PRD</h1>
-<p>2026-12-23 · Johnny</p>
+<p>2026-12-24 · Johnny</p>
 <p><strong>原型：</strong> <a target="_blank" rel="noopener" href="https://johnnybbwave.github.io/789/%E5%87%BA%E6%AC%BE%E6%B8%A0%E9%81%93%E5%BC%82%E5%B8%B8%E8%87%AA%E5%8A%A8%E5%88%87%E6%8D%A2%20%E5%8E%9F%E5%9E%8B.html">出款渠道异常自动切换 原型</a></p>
 <h2 id="需求概述">需求概述</h2>
 <p><strong>优先级 P0。</strong> 三方出款渠道异常或余额不足时，系统自动把后续提款切到备用渠道，并强制通知财务确认。</p>
 <p>目前渠道异常靠人工发现和切换，往往不够及时，发现时已积压数百笔异常提款。</p>
 <p><strong>本期包含</strong></p>
 <ul>
-<li><p>按失败笔数和三方账号余额自动切换渠道</p></li>
+<li><p>每个银行 / 钱包单独设置失败条件和余额下限，达到后自动切换渠道</p></li>
 <li><p>出款渠道配置、三方失败字段管理、出款渠道切换记录三个标签页</p></li>
 <li><p>财务强制弹窗确认</p></li>
 <li><p>「绑定银行配置」选中的代付渠道与优先级 1 双向同步</p></li>
@@ -34,36 +34,43 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <p><strong>核心原则：</strong> 切换只影响后续订单走哪个渠道。结果未知的订单必须先查单，不得直接重新提交，避免重复打款。</p>
 <h2 id="切换规则">切换规则</h2>
 <h3 id="触发条件">触发条件</h3>
-<p>满足任一条件，且自动切换总开关已开启，即触发切换。</p>
+<p>每个银行 / 钱包单独设置切换条件。自动切换总开关开启时，满足任一条件即切换。</p>
 <table>
 
 <thead>
 <tr class="header">
 <th>触发条件</th>
+<th>设置内容</th>
 <th>默认值</th>
-<th>可配置</th>
 <th>影响范围</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>N 分钟内三方失败达到 M 笔</td>
+<td>失败条件：时间内失败</td>
+<td>N 分钟内失败 M 笔</td>
 <td>无，必填</td>
-<td>是，两个数值均可改</td>
 <td>该银行 / 钱包</td>
 </tr>
 <tr class="even">
-<td>三方账号余额低于下限，或三方返回余额不足</td>
+<td>失败条件：连续失败</td>
+<td>连续失败 M 笔</td>
 <td>无，必填</td>
-<td>是，所有渠道共用</td>
-<td>正在使用该渠道的所有银行 / 钱包</td>
+<td>该银行 / 钱包</td>
+</tr>
+<tr class="odd">
+<td>余额不足</td>
+<td>当前使用渠道的余额低于该银行 / 钱包的下限，或三方返回余额不足</td>
+<td>无，必填</td>
+<td>该银行 / 钱包</td>
 </tr>
 </tbody>
 </table>
+<p>两种失败条件二选一。同一渠道的余额，不同银行 / 钱包按各自的下限判断。例如 Starpay 余额 540,000，UB 下限 600,000，GoTyme 下限 200,000，则只有 UB 切换。</p>
 <p>总开关关闭时，达到条件只弹窗告警，不切换渠道。</p>
-<p>分钟数、失败笔数、余额下限和财务通知账号初始为空，不提供默认值，均为必填。首次填写并保存前，规则不生效。</p>
+<p>切换条件和财务通知账号初始为空，不提供默认值，均为必填。首次填写并保存前，规则不生效。</p>
 <h3 id="失败判定">失败判定</h3>
-<p>系统用三方返回内容匹配「三方失败字段管理」中的字段，决定是否计入失败。</p>
+<p>系统用三方返回内容匹配「三方失败字段管理」中的字段。匹配到的计入失败，没有收录的不计入。</p>
 <table>
 
 <thead>
@@ -86,7 +93,7 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 </tr>
 <tr class="odd">
 <td>原因不明</td>
-<td>UNKNOWNERROR、未收录的返回字段</td>
+<td>UNKNOWNERROR，需收录到失败字段</td>
 <td>计入失败</td>
 </tr>
 <tr class="even">
@@ -105,9 +112,9 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <h3 id="计数规则">计数规则</h3>
 <ul>
 <li><p>按「银行 / 钱包 + 渠道」分别统计。例如 PayMongo 的 GCash 出款失败，不影响它的 Maya 出款。</p></li>
-<li><p>按最近 N 分钟滚动统计，超出时间的失败自动移出。</p></li>
-<li><p>期间有出款成功也不清零。</p></li>
-<li><p>用户账户问题不计入，也不清空已有笔数。</p></li>
+<li><p><strong>时间内失败：</strong> 按最近 N 分钟滚动统计，超出时间的失败自动移出；中间有出款成功也不清零。</p></li>
+<li><p><strong>连续失败：</strong> 中间有出款成功就重新计数。</p></li>
+<li><p>用户账户问题和处理中的订单不计入，也不清空已有笔数。</p></li>
 <li><p>同一笔订单重复回调只计算一次。</p></li>
 <li><p>切换后重新计数。</p></li>
 </ul>
@@ -116,11 +123,19 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <ul>
 <li><p>支持该银行 / 钱包的出款</p></li>
 <li><p>没有被判定为异常</p></li>
-<li><p>可用余额不低于下限</p></li>
+<li><p>余额不低于该银行 / 钱包的下限；没有余额数据的渠道不按余额排除</p></li>
 </ul>
 <p><strong>优先级 1 就是「绑定银行配置」中选中的代付渠道，该处为单选。</strong> 切换后，新渠道排到优先级 1，并同步为「绑定银行配置」的选中项；原渠道顺延到后面，其余渠道的先后顺序不变。</p>
 <p>原渠道恢复后不自动切回，由人工在「出款渠道配置」手动切换。</p>
 <p><strong>原生 GCash 渠道：</strong> GCash 钱包增加原生 GCash 作为代付渠道，优先级默认排在最后，可以像其他渠道一样上移或下移，切换时按实际顺序选择。其他银行 / 钱包不能选择该渠道。</p>
+<h3 id="余额来源">余额来源</h3>
+<p>系统按以下顺序取渠道余额：</p>
+<ol type="1">
+<li><p><strong>三方查询：</strong> 三方返回了余额，优先使用。</p></li>
+<li><p><strong>手工余额：</strong> 三方没有返回时，取「平台概况 → 财务数据」中该渠道的手工余额。</p></li>
+<li><p><strong>无余额数据：</strong> 两者都没有时无法判断，不按余额下限切换，只在三方返回余额不足时切换。</p></li>
+</ol>
+<p>手工余额调整后，立即按各银行 / 钱包的下限检查。</p>
 <h2 id="页面需求">页面需求</h2>
 <p>「提现管理 → 提现出款设置」新增三个标签，依次为：出款渠道配置、三方失败字段管理、出款渠道切换记录。</p>
 <h3 id="出款渠道配置">出款渠道配置</h3>
@@ -138,28 +153,39 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <tr class="odd">
 <td>自动切换总开关</td>
 <td>切换按钮</td>
-<td>点「保存」后生效</td>
-</tr>
-<tr class="even">
-<td>三方失败触发条件</td>
-<td>「[N] 分钟内失败 [M] 笔」</td>
-<td>必填，无默认值；两项均为大于 0 的整数；旁边有「失败字段管理」按钮，点击跳转对应标签</td>
-</tr>
-<tr class="odd">
-<td>三方账号余额下限（PHP）</td>
-<td>数字输入框</td>
-<td>必填，无默认值；不小于 0；保存后立即按新金额检查</td>
+<td>所有银行 / 钱包共用，点「保存」后生效</td>
 </tr>
 <tr class="even">
 <td>财务通知账号</td>
 <td>账号</td>
-<td>必填，无默认值；至少一个，可填多个</td>
+<td>所有银行 / 钱包共用；必填，至少一个，可填多个</td>
+</tr>
+<tr class="odd">
+<td>失败触发方式</td>
+<td>下拉选择</td>
+<td>每个银行 / 钱包单独设置：时间内失败、连续失败</td>
+</tr>
+<tr class="even">
+<td>失败触发条件</td>
+<td>「[N] 分钟内失败 [M] 笔」或「连续失败 [M] 笔」</td>
+<td>每个银行 / 钱包单独设置；必填，为大于 0 的整数</td>
+</tr>
+<tr class="odd">
+<td>三方账号余额下限（PHP）</td>
+<td>数字输入框</td>
+<td>每个银行 / 钱包单独设置；必填，不小于 0；保存后立即按新金额检查</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><p>切换条件以列表展示，每个银行 / 钱包一行。有漏填时不能保存，并提示是哪些银行 / 钱包。</p></li>
+<li><p>「批量设置」可一次填写多个银行 / 钱包，填入后仍需点「保存」才生效。</p></li>
+<li><p>「失败字段管理」按钮跳转到「三方失败字段管理」标签。</p></li>
+</ul>
 <p><strong>渠道优先级列表</strong></p>
 <ul>
-<li><p>显示银行 / 钱包、优先级 1（当前使用）至优先级 4 和操作，只列出“是否代付”为“是”的银行 / 钱包。</p></li>
+<li><p>显示银行 / 钱包、各级优先级和操作，优先级 1 为当前使用的渠道，只列出“是否代付”为“是”的银行 / 钱包。</p></li>
+<li><p>优先级数量不限。渠道多时列表可左右滑动，银行 / 钱包和操作两列固定；调整优先级弹窗内的渠道列表可上下滑动。</p></li>
 <li><p>渠道旁标明状态：异常、余额不足、已自动切换、已暂停出款（同时显示待出款笔数）。</p></li>
 <li><p><strong>调整优先级：</strong> 弹窗内只能上移或下移。更换优先级 1 等于切换渠道，保存后立即生效并写入切换记录；异常或余额低于下限的渠道不能设为优先级 1。只调整其他顺序不换渠道。弹窗提供「去编辑银行配置」按钮；顺序有改动未保存时，提示先保存。</p></li>
 <li><p><strong>手动切换：</strong> 只能选择支持该银行 / 钱包的渠道，必须填写原因，并写入切换记录。余额不足的渠道不可选。</p></li>
@@ -167,13 +193,15 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 </ul>
 <p><strong>三方账号余额列表</strong></p>
 <ul>
-<li><p>显示代付渠道、可用余额、余额状态、手续费模式、金额区间和手续费值，只能查看。</p></li>
+<li><p>显示代付渠道、可用余额、余额来源、余额状态、手续费模式、金额区间和手续费值，只能查看。</p></li>
+<li><p><strong>余额来源：</strong> 三方查询、手工余额或无余额数据。手工余额旁提供「查看」按钮，跳转到「平台概况 → 财务数据」。</p></li>
+<li><p><strong>余额状态：</strong> 充足、低于下限或无法判断。低于下限时，标明是哪些银行 / 钱包。</p></li>
 <li><p>手续费读取手续费规则中类型为“提款”的规则。没有规则显示“未配置”，规则停用时标明“规则已停用”。</p></li>
 <li><p>点击「查看区间」，弹窗显示阶梯数、金额区间和手续费值，样式与现有后台一致。</p></li>
-<li><p>「刷新余额」更新全部渠道的余额和更新时间。查询失败时保留上次余额并提示，不能当作 0。</p></li>
+<li><p>「刷新余额」重新向三方查询余额，并更新时间。三方没有返回时改用手工余额，不能当作 0。</p></li>
 </ul>
 <h3 id="三方失败字段管理">三方失败字段管理</h3>
-<p>供运营维护三方返回字段与失败判定的对应关系。</p>
+<p>供运营维护算作失败的三方返回字段。用户账户问题等不算失败的字段不收录。</p>
 <table>
 
 <thead>
@@ -202,7 +230,7 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <tr class="even">
 <td>判定</td>
 <td>是</td>
-<td>计入失败、计入并立即切换、不计入</td>
+<td>计入失败、计入并立即切换</td>
 </tr>
 </tbody>
 </table>
@@ -210,9 +238,8 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <ul>
 <li><p>支持按关键字、适用渠道、判定搜索和重置。</p></li>
 <li><p>支持新增、编辑、删除，删除前需二次确认。同一渠道下不能有相同字段。</p></li>
-<li><p>支持按模板导入。字段和渠道都相同时更新原记录；任一行有误则整批不导入，并提示行号。</p></li>
 <li><p>同时匹配多个字段时，指定渠道的规则优先于全部渠道。</p></li>
-<li><p>未收录的字段默认计入失败，并提醒运营补充分类。</p></li>
+<li><p>未收录的字段不计入失败，并提醒运营确认是否需要添加。</p></li>
 </ul>
 <p><strong>初始数据</strong></p>
 <table>
@@ -245,22 +272,10 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <td>计入失败</td>
 </tr>
 <tr class="even">
-<td>AC06: BlockedAccount</td>
+<td>UNKNOWNERROR</td>
 <td>全部</td>
-<td>用户收款账户被冻结或限制</td>
-<td>不计入</td>
-</tr>
-<tr class="odd">
-<td>AC03: InvalidCreditorAccountNumber</td>
-<td>全部</td>
-<td>用户收款账号错误</td>
-<td>不计入</td>
-</tr>
-<tr class="even">
-<td>AM14: AmountExceedsAgreedLimit</td>
-<td>全部</td>
-<td>用户收款账户超出限额</td>
-<td>不计入</td>
+<td>三方返回原因不明</td>
+<td>计入失败</td>
 </tr>
 </tbody>
 </table>
@@ -289,41 +304,15 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <li><p>多个账号都收到弹窗时，一人确认后，其他人的同步关闭。</p></li>
 <li><p>确认人和时间写入切换记录。</p></li>
 </ul>
-<h2 id="异常场景与权限">异常场景与权限</h2>
-<table>
-
-<thead>
-<tr class="header">
-<th>场景</th>
-<th>处理方式</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>未设置备用渠道</td>
-<td>只告警，不切换，继续使用原渠道</td>
-</tr>
-<tr class="even">
-<td>备用渠道均不可用</td>
-<td>暂停该银行 / 钱包出款，提款保留在待出款队列，并告警</td>
-</tr>
-<tr class="odd">
-<td>GCash 的三方渠道和原生渠道都异常</td>
-<td>视为 GCash 官方故障，暂停 GCash 出款并告警；人工确认恢复后继续</td>
-</tr>
-</tbody>
-</table>
-<p><strong>权限：</strong> 切换规则、优先级、手动切换、恢复出款和失败字段只开放给指定账号修改，其他账号只能查看，相关按钮置灰。</p>
-<p><strong>修改记录：</strong> 「切换规则」右上角提供「修改记录」按钮，显示时间、修改人、修改内容、修改前和修改后。</p>
 <h2 id="验收标准">验收标准</h2>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />切换规则的填空项初始为空；任一项未填时不能保存，并提示必填。</label></p></li>
-<li><p><label><input type="checkbox" />N 分钟内计入失败满 M 笔时自动切换，少于 M 笔不触发；超过 N 分钟的失败不再计入。</label></p></li>
-<li><p><label><input type="checkbox" />期间穿插出款成功或用户账户问题，已有失败笔数不清零。</label></p></li>
+<li><p><label><input type="checkbox" />切换条件和财务通知账号初始为空；有漏填时不能保存，并提示是哪些银行 / 钱包。</label></p></li>
+<li><p><label><input type="checkbox" />每个银行 / 钱包按自己的条件触发，互不影响；未达到条件时不切换。</label></p></li>
+<li><p><label><input type="checkbox" />选“时间内失败”时，超过 N 分钟的失败不再计入，中间有出款成功也不清零；选“连续失败”时，中间有出款成功就重新计数。</label></p></li>
 <li><p><label><input type="checkbox" />同一笔订单重复回调，只计算一次。</label></p></li>
 <li><p><label><input type="checkbox" />用户账户问题和处理中的订单，无论多少笔都不触发切换。</label></p></li>
-<li><p><label><input type="checkbox" />未收录的返回字段计入失败，并提醒运营补充。</label></p></li>
-<li><p><label><input type="checkbox" />渠道余额低于下限时，使用该渠道的所有银行 / 钱包都切换，其他银行 / 钱包不受影响。</label></p></li>
+<li><p><label><input type="checkbox" />未收录的返回字段不计入失败，并提醒运营确认。</label></p></li>
+<li><p><label><input type="checkbox" />渠道余额变化时，只切换下限高于该余额的银行 / 钱包，使用同一渠道的其他银行 / 钱包不受影响。</label></p></li>
 <li><p><label><input type="checkbox" />切换时跳过异常或余额不足的渠道，选择优先级最高的可用渠道；原生 GCash 默认排在最后，调整顺序后按新顺序切换。</label></p></li>
 <li><p><label><input type="checkbox" />结果未知的订单在查明前无法提交到其他渠道，人工操作也不行。</label></p></li>
 <li><p><label><input type="checkbox" />切换后，旧订单仍按提交时的渠道查单和处理回调。</label></p></li>
@@ -331,9 +320,8 @@ li:has(input){list-style:none;margin-left:-20px}li label{display:flex;gap:9px;al
 <li><p><label><input type="checkbox" />财务弹窗在确认前无法关闭，刷新或重新登录后仍会弹出。</label></p></li>
 <li><p><label><input type="checkbox" />自动切换、手动切换和未能切换都有记录，且不能修改或删除。</label></p></li>
 <li><p><label><input type="checkbox" />「绑定银行配置」选中的渠道与优先级 1 始终一致，任一边更换都会同步到另一边。</label></p></li>
-<li><p><label><input type="checkbox" />余额查询失败不会触发切换。</label></p></li>
+<li><p><label><input type="checkbox" />三方没有返回余额时，改用财务数据的手工余额；两者都没有时，不按余额下限切换。</label></p></li>
 <li><p><label><input type="checkbox" />备用渠道均不可用时暂停出款，提款保留在待出款队列；恢复出款后继续处理。</label></p></li>
-<li><p><label><input type="checkbox" />非指定账号不能修改配置；指定账号的每次修改都有记录。</label></p></li>
 </ul>
 
 </body>
