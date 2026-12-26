@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freespins 完整原型</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#eef1f5;color:#606266;font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;font-size:12px}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit;font-size:12px;color:#606266}
+/* 顶部 */
+.t1{height:36px;background:#1a6ab1;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700}
+.t1 em{font-style:normal;color:#ffd04b}
+.t2{height:34px;background:#1a6ab1;border-top:1px solid #3a82c4;color:#fff;display:flex;align-items:center;gap:18px;padding:0 14px;font-weight:700;white-space:nowrap;overflow:hidden}
+.t2 em{font-style:normal;color:#ffd04b}
+.badge{padding:1px 9px;border-radius:3px;color:#fff}
+.bg-r{background:#e03a3a}.bg-g{background:#2fa84f}
+.shell{display:flex;min-height:calc(100% - 70px)}
+.side{width:160px;flex:none;background:#dce9f6}
+.side .mh{background:#4a9bd6;color:#fff;font-weight:700;padding:14px 16px;font-size:13px}
+.side a{display:block;padding:11px 14px 11px 36px;color:#3c4a5a;position:relative;line-height:1.4;text-decoration:none}
+.side a:before{content:"";position:absolute;left:22px;top:16px;border:4px solid transparent;border-left:5px solid #7a8794}
+.side a.cur{background:#c8ddf2;color:#1a6ab1;font-weight:700}
+.side .grp{background:#c3d9ee;color:#1a4f80;font-weight:700;padding:14px 16px 14px 36px;margin-top:2px;border-top:1px solid #d5e4f2}
+.main{flex:1;min-width:0}
+.bc{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #e4e7ed}
+.bc .s{width:200px;height:24px;border:1px solid #dcdfe6;border-radius:3px;padding:0 8px;color:#aaa;display:flex;align-items:center}
+.tabs{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#f5f7fa;border-bottom:1px solid #e4e7ed}
+.tab{border:1px solid #dcdfe6;background:#fff;border-radius:3px;padding:5px 12px;color:#606266}
+.panel{margin:8px;background:#fff;border:1px solid #e4e7ed;border-radius:4px;padding:16px 16px 30px;min-height:700px}
+.btn{height:28px;padding:0 14px;border-radius:3px;border:1px solid #dcdfe6;background:#fff;color:#606266}
+.btn.p{background:#409eff;border-color:#409eff;color:#fff}
+.btn.lg{height:32px;padding:0 22px;font-size:13px}
+.sec{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#303133;margin:26px 0 16px}
+.sec i{width:12px;height:12px;border-radius:50%;background:#409eff;color:#fff;font-style:normal;font-size:9px;display:flex;align-items:center;justify-content:center}
+.f{display:flex;align-items:center;gap:10px;margin:0 0 16px;min-height:28px}
+.f>label.l{width:auto;color:#606266}
+.req:before{content:"* ";color:#f56c6c}
+.in{height:28px;border:1px solid #dcdfe6;border-radius:3px;padding:0 8px;background:#fff}
+.in:focus{outline:none;border-color:#409eff}
+.sw{width:32px;height:16px;border-radius:8px;border:none;background:#c0c4cc;padding:2px;display:flex;align-items:center;justify-content:flex-start}
+.sw.on{background:#409eff;justify-content:flex-end}
+.sw i{width:12px;height:12px;border-radius:50%;background:#fff;display:block}
+.rd{display:inline-flex;align-items:center;gap:5px;margin-right:18px;cursor:pointer}
+.rd input{accent-color:#409eff}
+.ck{display:inline-flex;align-items:center;gap:4px;color:#409eff;cursor:pointer}
+.ck input{accent-color:#409eff}
+/* 大礼包 */
+.pack{position:relative;border:1.5px dashed #409eff;border-radius:6px;padding:26px 14px 8px;background:#fbfdff}
+.new{position:absolute;top:-11px;left:12px;background:#409eff;color:#fff;border-radius:3px;padding:2px 8px;font-size:11px}
+.tr{display:grid;grid-template-columns:230px 190px minmax(0,1fr) 84px;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed #e4e7ed}
+.tr:last-of-type{border-bottom:none}
+.rg{display:flex;align-items:center;gap:6px}
+.rg .in{width:96px}
+.seg{display:flex}
+.seg button{height:28px;padding:0 10px;border:1px solid #dcdfe6;background:#fff;color:#606266}
+.seg button:first-child{border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0;margin-left:-1px}
+.seg button.on{background:#ecf5ff;border-color:#409eff;color:#409eff;position:relative;z-index:1}
+.cfg{display:flex;flex-direction:column;gap:8px;min-width:0}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{background:#ecf5ff;border:1px solid #b3d8ff;border-radius:4px;padding:5px 10px;color:#409eff;font-weight:700}
+.btn-o{height:26px;padding:0 10px;border:1px solid #409eff;background:#fff;color:#409eff;border-radius:3px}
+.muted{color:#909399;font-size:12px}
+.empty{border:1px dashed #c0c4cc;background:#f5f7fa;color:#909399;border-radius:4px;padding:5px 10px}
+.errt{color:#f56c6c;font-size:12px}
+.btn-p{height:26px;padding:0 10px;border:1px solid #409eff;background:#409eff;color:#fff;border-radius:3px}
+.tr.bad{background:#fef0f0;outline:1px solid #fbc4c4;border-radius:4px}
+.fb{background:#fdf6ec;border:1px dashed #e6a23c;border-radius:4px;padding:6px 10px}
+.fb b.t{color:#b88230}
+.round{width:26px;height:26px;border-radius:50%;border:none;color:#fff;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.round.r{background:#f56c6c}.round.b{background:#409eff}
+.round:disabled{opacity:.4;cursor:not-allowed}
+.ops{display:flex;gap:6px}
+.imp{background:#e6e6e6;padding:6px 8px;width:340px;line-height:1.7;color:#303133}
+/* 表格 */
+table.g{border-collapse:collapse;width:1120px;max-width:100%}
+table.g th,table.g td{border:1px solid #ebeef5;padding:6px 8px;text-align:center}
+table.g th{background:#fafafa;color:#606266;font-weight:700}
+table.g td.n{background:#fafafa;white-space:nowrap}
+table.g .in{width:100%}
+.mask{position:fixed;inset:0;background:rgba(20,35,60,.4);display:none;z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:680px;max-width:100%;background:#fff;box-shadow:-8px 0 24px rgba(20,35,60,.2);display:none;flex-direction:column;z-index:51;font-size:13px}
+.mask.show{display:block}.drawer.show{display:flex}
+.dh{padding:14px 22px;border-bottom:1px solid #ebeef5;display:flex;justify-content:space-between;align-items:center}
+.db{padding:22px 26px;overflow:auto;flex:1}
+.df{padding:12px 22px;border-top:1px solid #ebeef5;display:flex;gap:10px;justify-content:flex-end}
+.fr{display:flex;gap:14px;margin-bottom:20px;align-items:flex-start}
+.fr>label{width:140px;flex:none;text-align:right;color:#606266;line-height:32px}
+.fr>label.req:before{content:'* ';color:#f56c6c}
+.fc{flex:1;min-width:0}
+.fc .row1{display:flex;align-items:center;gap:12px}
+.fc .hint{color:#909399;font-size:12px;line-height:1.6;margin-top:4px}
+.fc .row1 .hint{margin:0}
+.sel{position:relative;width:280px;flex:none}
+.sel.wide{width:100%}
+.box{min-height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:2px 28px 2px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;cursor:pointer;background:#fff;position:relative}
+.box.open{border-color:#409eff}
+.box.dis{background:#f5f7fa;cursor:not-allowed;color:#c0c4cc}
+.box .ph{color:#c0c4cc}
+.box .ar{position:absolute;right:9px;top:6px;color:#c0c4cc;font-style:normal;transition:transform .15s}
+.box.open .ar{transform:rotate(180deg)}
+.tag{background:#f0f2f5;border-radius:3px;padding:1px 6px;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#606266}
+.tag b{color:#909399;cursor:pointer;font-weight:400}
+.gq{border:none;outline:none;min-width:30px;flex:1;height:26px;background:transparent}
+.list{position:absolute;left:0;right:0;top:36px;background:#fff;border:1px solid #e4e7ed;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.12);max-height:240px;overflow:auto;z-index:5;padding:4px 0}
+.it{padding:7px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#606266}
+.it:hover{background:#f5f7fa}
+.it.on{color:#409eff;font-weight:700}
+.it.on:after{content:'✓';margin-left:auto}
+.it.none{color:#909399;cursor:default}
+.gi{width:18px;height:18px;border-radius:3px;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.fin{height:32px;width:280px;border:1px solid #dcdfe6;border-radius:4px;padding:0 10px}
+.fin:focus{outline:none;border-color:#409eff}
+.calc{background:#f5f7fa;border:1px solid #ebeef5;border-radius:4px;padding:8px 12px;line-height:1.8;margin-top:8px;width:100%}
+.err{color:#f56c6c;font-size:12px;margin-top:6px}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#303133;color:#fff;padding:9px 18px;border-radius:4px;display:none;z-index:60;font-size:13px}
+.toast.bad{background:#f56c6c}.toast.show{display:block}
+.hot{position:relative}
+.hot::after{content:"";position:absolute;top:-5px;right:-5px;width:10px;height:10px;border-radius:50%;background:#f5222d;box-shadow:0 0 0 0 rgba(245,34,45,.6);animation:hotpulse 1.5s infinite;pointer-events:none;z-index:6}
+@keyframes hotpulse{0%{box-shadow:0 0 0 0 rgba(245,34,45,.55)}70%{box-shadow:0 0 0 8px rgba(245,34,45,0)}100%{box-shadow:0 0 0 0 rgba(245,34,45,0)}}
+body.nohot .hot::after{display:none}
+#hotToggle{position:fixed;left:176px;bottom:16px;z-index:70;height:32px;padding:0 14px;border-radius:16px;border:1px solid #f5222d;background:#fff;color:#f5222d;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+body.nohot #hotToggle{border-color:#c0c4cc;color:#909399}
+
+.side .grp{cursor:pointer}
+.side .grp .car{float:right;color:#6a89a8}
+.side .sub{display:none;background:#e9f2fb}
+.side .sub a{padding-left:46px;padding-right:6px;white-space:nowrap}
+.side .sub a:before{left:32px}
+.side a{cursor:pointer}
+.side a:hover{background:#cfe2f5}
+.side .grp:hover{background:#b8d1ea}
+.nb{background:#f5222d;color:#fff;border-radius:8px;padding:0 5px;font-size:10px;margin-left:4px}
+.side a.hot::after{top:9px;right:6px}
+.side .grp.hot::after{top:15px;right:34px}
+.side .grp.open::after{display:none}
+.rp .empty{border-style:solid;border-width:1px;border-radius:0}
+.drawer.wide{width:860px}
+.view{display:none}.view.on{display:block}
+.tab{cursor:pointer}.tab.on{border-color:#409eff;color:#409eff}
+.side a.pv{background:#fff3d6;color:#8a5a00;font-weight:700;padding-left:36px}
+.side a.pv.cur{background:#ffe2a0;color:#6b4500}
+.use{display:flex;align-items:center;gap:8px;color:#909399;flex-wrap:wrap}
+.use .bar{width:120px;height:6px;border-radius:3px;background:#e4e7ed;overflow:hidden}
+.use .bar i{display:block;height:100%;background:#409eff}
+.lkb{border:none;background:none;color:#409eff;padding:0}
+.dirty{color:#e6a23c;align-self:center;display:none}.dirty.on{display:inline}
+.et{display:grid;grid-template-columns:44px 170px 170px 190px minmax(0,1fr);gap:10px;align-items:start;padding:11px 0;border-bottom:1px dashed #e4e7ed}
+.et:last-child{border-bottom:none}.et.bad{background:#fef0f0}.et.off{opacity:.5}
+.et .nm{font-weight:700;color:#303133;line-height:28px}
+.live{background:#fff3d6;color:#8a5a00;border-radius:8px;padding:1px 6px;font-size:10px;margin-left:4px}
+#guide{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #dcdfe6;display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+#guide button.gs{height:34px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;padding:0 13px;font-size:13px;color:#303133}
+#guide button.gs.on{background:#17324d;border-color:#17324d;color:#fff;font-weight:700}
+#guide .n{font-size:13px;font-weight:700;color:#303133;margin-left:6px}#guide .n:first-child{margin-left:0}
+#guide .ar{color:#a8abb2;font-size:15px}
+#guide .sp{width:1px;height:22px;background:#dcdfe6;margin:0 6px}
+#gd{flex-basis:100%;color:#606266;line-height:1.6}
+#hotToggle,body.nohot #hotToggle{position:static;margin-left:auto;height:28px;padding:0 10px;box-shadow:none}
+body.pv .t1,body.pv .t2,body.pv .side,body.pv .bc,body.pv .tabs{display:none}
+.draft{background:#fdf6ec;border:1px solid #f5dab1;color:#8a6d3b;border-radius:4px;padding:9px 13px;line-height:1.7;margin-top:12px}
+.tr{grid-template-columns:216px 152px minmax(0,1fr) 60px}
+.et{grid-template-columns:34px 112px 160px 152px minmax(0,1fr)}
+.side .sub a{white-space:normal}
+.t2{overflow-x:auto;scrollbar-width:none}.main{overflow:clip}
+.pack .errt{margin-left:0}
+@media(max-width:1180px){
+ .side{display:none}.shell.nav .side{display:block}
+ #navb{display:inline-block!important}
+ .tr{grid-template-columns:216px 152px 1fr;row-gap:10px;padding:14px 0}.tr .cfg{grid-column:1/-1;grid-row:2}.tr .ops{justify-self:end}
+ .et{grid-template-columns:34px 112px 160px 152px;row-gap:10px;padding:14px 0}.et .cfg{grid-column:auto}
+ .rp .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #v-wheel .panel{overflow-x:auto}
+}
+@media(max-width:640px){
+ .rp .kpis,#dBody .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .tr{grid-template-columns:1fr 60px}.tr .rg{grid-column:1}.tr .ops{grid-column:2;grid-row:1}.tr .seg{grid-column:1/-1;grid-row:2}.tr .cfg{grid-row:3}
+ .et{grid-template-columns:34px 1fr!important}.et>.line,.et .seg,.et .cfg{grid-column:2}
+ .f{flex-wrap:wrap}.bc .s{display:none}.tabs{overflow-x:auto}.tab{white-space:nowrap}
+ .fr{flex-direction:column;gap:4px}.fr>label{text-align:left;width:auto}.fr .fc{width:100%}.fc .row1{flex-wrap:wrap}.rp .info{grid-template-columns:1fr}
+ .panel{padding:12px 12px 24px}
+}
+.et{grid-template-columns:34px 130px 180px minmax(0,1fr)!important}
+.chip.bn{background:#fff6e5;border-color:#f3d19e;color:#a86a10}
+.rts{display:flex;gap:12px;flex-wrap:wrap}.rt{height:52px;padding:0 16px;border:1px solid #dcdfe6;border-radius:5px;background:#fff;color:#303133;font-size:14px}
+.rt.on{border-color:#409eff;background:#ecf5ff;color:#409eff}.rt:disabled{background:#f5f7fa;color:#a8abb2;cursor:not-allowed}
+.fr.bad .fin,.fr.bad .box{border-color:#f56c6c}.fr .err:empty{display:none}.fr .err{margin-top:3px}
+.fr>label{width:140px}.fin:focus,.box.open{border-color:#1f7a74}
+.toast{top:auto;bottom:76px;z-index:80;pointer-events:none}
+.fr>label{line-height:1.5;padding-top:6px}#bh .err{margin:-14px 0 16px}
+@media(max-width:640px){#bh,#calc{margin-left:0!important}.et{grid-template-columns:34px minmax(0,1fr)!important}}
+.phone .scr{background:#170b38;color:#e9e3ff}.phone .sh{background:#22114f}.phone .sb p{color:#b9aee0;font-size:13px;line-height:1.6}
+.phone .pb,.phone .go{background:linear-gradient(#ffc04a,#c9780f);color:#2a1500}.phone .pb.s{background:#38217a;color:#e9e3ff}.phone .pb:disabled{background:#4a3f6b;color:#a79fc4}
+.phone .fcd{display:flex;align-items:center;gap:10px;background:#2a1460;border:1px solid #47299a;border-radius:14px;padding:12px;margin-bottom:12px}
+.phone .fcd.end{opacity:.6}.phone .fcd .gi{width:46px;height:46px;border-radius:9px;font-size:18px}
+.phone .fcd .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.phone .fcd .m b{font-size:14px;color:#fff}.phone .fcd .m span{font-size:11.5px;color:#a99bd6}.phone .fcd .m strong{font-size:11.5px;color:#fff}
+.phone .fcd .v{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.phone .fcd em,.phone .big{font-style:normal;font-weight:700;color:#ffb52e;font-size:17px}.phone .fcd .v span{font-size:10.5px;color:#c9bdf0;white-space:nowrap}
+.phone .go{border:none;border-radius:7px;height:36px;padding:0 16px;font-weight:700;font-size:14px;margin-top:3px}
+.phone .modal{position:absolute;inset:0;background:rgba(8,3,24,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:3}
+.phone .mb{width:100%;max-height:100%;overflow:auto;background:#2a1460;border:1px solid #6a45c9;border-radius:18px;padding:22px 18px 18px;text-align:center}
+.phone .mb h4{margin:0 0 8px;font-size:18px;color:#fff}.phone .mb .big{font-size:27px;display:block}.phone .mb p{margin:8px 0 16px;color:#b9aee0;font-size:12.5px;line-height:1.7}.phone .mb .pb{margin-top:8px;font-size:17px;height:48px}
+.phone .mb .ch{font-size:12.5px;color:#e9e3ff;margin-bottom:8px;text-align:left}
+.phone .gm{background:#1d0d47;border-color:#47299a;color:#fff}.phone .gm.on{background:#3a2080;border-color:#ffb52e}
+.phone .only{text-align:center;background:#3a2080;color:#ffcf70;border-radius:8px;padding:8px;font-size:12px;font-weight:700}
+.phone .reel{background:#0e0626}.phone .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px;text-align:center}.phone .stat div{background:#2a1460;border-radius:10px;padding:10px}.phone .stat span{display:block;color:#a99bd6;font-size:12px}.phone .stat b{font-size:19px;color:#fff}
+.phone .pt{background:#fff;color:#22114f;font-weight:700;z-index:4}.phone .eggs .me b{color:#ffc94d!important}
+.whx{position:relative;width:270px;height:270px;margin:22px auto 20px}
+.whl{width:100%;height:100%;border-radius:50%;border:8px solid #ffb52e;background:conic-gradient(from -22.5deg,#d97a12 0 45deg,#3a2080 0 90deg,#5a35b5 0 135deg,#3a2080 0 180deg,#d97a12 0 225deg,#3a2080 0 270deg,#5a35b5 0 315deg,#3a2080 0);position:relative}
+.whl span{position:absolute;left:50%;top:50%;width:60px;height:32px;margin:-16px 0 0 -30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;line-height:1.1;color:#fff}
+.whl:after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#ffb52e}
+.ptr{position:absolute;left:50%;top:-10px;margin-left:-13px;border:13px solid transparent;border-top:24px solid #fff}
+.won{font-size:20px;font-weight:700;color:#ffc94d;margin:0 0 16px;min-height:28px}
+.phone{margin:0 auto}.phone .modal{background:none}
+.gm span+span{flex:1}.gm small{display:block;color:#a99bd6;font-weight:400;font-size:12px}.phone .gm.on{cursor:default;margin-top:14px}.gm b{color:#ffb52e}
+.gp{margin:auto;text-align:center;font-size:20px;font-weight:700;padding:20px}.gp small{display:block;font-size:13px;font-weight:400;color:#b9aee0;margin-top:8px}
+.rf{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}.rf select{height:28px}
+.pack{padding-top:8px}
+.cfg .errt:empty{display:none}#grid .over{border-color:#f56c6c;color:#f56c6c}
+.itabs{display:flex;margin:-16px -16px 16px;background:#f5f7fa;border-bottom:1px solid #e4e7ed}.itabs button{border:none;background:none;padding:11px 16px;color:#606266;font-size:13px}.itabs button.on{background:#fff;color:#409eff;font-weight:700;border-right:1px solid #e4e7ed;border-left:1px solid #e4e7ed;margin-bottom:-1px}
+.rf .nw,.rk.nw,.rtb th.w{background:#e8f3ff}.rf .nw{padding:3px 8px;border-radius:4px}
+.rq{display:inline-flex;gap:8px}.rq button{border:1px solid #d9d9d9;background:#fff;padding:5px 12px;color:#333}.rq button.on{background:#1677ff;border-color:#1677ff;color:#fff}
+.rks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.rk{border:1px solid #ebeef5;border-radius:4px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}.rk span{display:block;color:#666;font-size:11px}.rk b{display:block;font-size:20px;font-weight:600;margin:8px 0 6px;color:#222}
+@media(max-width:900px){.rks{grid-template-columns:repeat(2,minmax(0,1fr))}}.rk b{overflow-wrap:anywhere}
+.rbx{border:1px solid #eee;border-radius:4px;padding:12px}.rh{border-left:3px solid #1677ff;padding-left:8px;color:#303133}
+.rtb{width:100%;border-collapse:collapse;text-align:center;font-size:11px;white-space:nowrap}.rtb th,.rtb td{border:1px solid #eee;padding:10px}.rtb th{background:#fafafa}
+.cl{padding:1px 6px;border:1px solid #d9d9d9;color:#777;background:#fafafa}.cl.y{border-color:#b7eb8f;color:#389e0d;background:#f6ffed}
+.rpg{display:flex;justify-content:flex-end;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:10px;color:#777}.rpg button{min-width:26px;height:26px;border:1px solid #d9d9d9;background:#fff;margin-left:4px}.rpg button:disabled{opacity:.4}.rpg button.on{background:#1677ff;border-color:#1677ff;color:#fff}
+/* 玩家端 */
+.eggs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:44px 0 26px}.eggs .egg{width:88px;height:112px;margin:0 auto 10px}
+.eggs .el{min-height:26px;font-size:15px}.eggs .me b{color:#a3560b;font-size:19px}.eggs .no{opacity:.5}
+.pl{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:372px;max-width:100%;height:calc(100vh - 118px);min-height:560px;max-height:740px;border-radius:38px;background:#0d1526;padding:11px;flex:none;box-shadow:0 12px 34px rgba(20,35,60,.25)}
+.scr{height:100%;border-radius:28px;overflow:hidden;background:#f4f1ea;color:#2b2a27;display:flex;flex-direction:column;position:relative;font-size:14px}
+.sh{background:#17324d;color:#fff;padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:center}
+.sh .bk{background:none;border:none;color:#fff;font-size:15px;padding:0;min-height:32px}
+.sh b.bal{color:#ffd04b;font-size:17px;font-variant-numeric:tabular-nums}
+.sb{flex:1;overflow:auto;padding:14px}
+.rc{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+.rc h4{margin:0 0 4px;font-size:16px;color:#17324d}
+.rc p{margin:0 0 8px;color:#6d6a62;font-size:12.5px;line-height:1.6}
+.rc.end{opacity:.62}
+.pst{float:right;font-size:12px;border-radius:9px;padding:2px 8px;background:#e7eef5;color:#17324d;font-weight:700}
+.pst.w{background:#ffe9b8;color:#7a5200}.pst.d{background:#dff0dc;color:#2f6d29}.pst.x{background:#eee;color:#777}
+.pb{width:100%;height:44px;border:none;border-radius:10px;background:#e0912a;color:#231400;font-size:15px;font-weight:700}
+.pb.s{background:#e7eef5;color:#17324d}.pb:disabled{background:#ddd;color:#888;cursor:not-allowed}
+.pbar{height:6px;border-radius:3px;background:#eee7d8;overflow:hidden;margin:6px 0 10px}.pbar i{display:block;height:100%;background:#e0912a}
+.sheet{position:absolute;inset:0;background:rgba(13,21,38,.55);display:flex;align-items:flex-end}
+.sheet>div{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px;max-height:85%;overflow:auto}
+.gm{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;border:1.5px solid #e2ddd0;border-radius:10px;background:#fff;margin-bottom:8px;text-align:left;font-size:14px;color:#2b2a27}
+.gm.on{border-color:#e0912a;background:#fff8ea;font-weight:700}
+.gm .gi{width:30px;height:30px;border-radius:7px;font-size:14px}
+.egg{width:170px;height:215px;margin:50px auto 26px;display:block;border:none;border-radius:50% 50% 48% 48%/60% 60% 42% 42%;background:radial-gradient(circle at 36% 28%,#fff0b8,#f0bc3c 45%,#b9780f);cursor:pointer}
+.egg:hover{transform:rotate(-3deg)}.egg.br{clip-path:polygon(0 52%,14% 42%,28% 56%,42% 42%,57% 56%,72% 42%,86% 55%,100% 46%,100% 100%,0 100%)}
+.reel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#17324d;border-radius:14px;padding:12px;margin:12px 0}
+.reel span{height:74px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.reel.sp span{color:transparent!important;background:repeating-linear-gradient(#fff,#d9e2ea 12px,#fff 24px)}
+.pt{position:absolute;left:16px;right:16px;bottom:22px;background:#0d1526;color:#fff;border-radius:10px;padding:11px 14px;text-align:center;font-size:13px;display:none}.pt.on{display:block}
+.ctl{flex:1;min-width:min(300px,100%);max-width:680px}
+.cb{border:1px solid #ebeef5;border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.cb h3{margin:0 0 10px;font-size:13px;color:#303133}
+.cb .f{margin-bottom:10px;flex-wrap:wrap}.cb .f:last-child{margin-bottom:0}
+.tk{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #ebeef5}.tk:last-child{border:none}
+.tk .a{width:100px;color:#303133}.tk .b{flex:1;color:#909399}
+.cb ul{margin:0;padding-left:18px;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="guide"><span class="n">新用户转盘</span><button class="gs" data-v="wheel">活动配置</button><button class="gs" data-v="report">活动统计</button><span class="ar">→</span><button class="gs" data-v="player">玩家端弹框</button><button id="hotToggle" type="button">● 隐藏红点</button><span id="gd"></span></div>
+<div class="t1"><span>当前时间: <em id="clock"></em></span><span>简体中文 　 bd_johnny ▾</span></div>
+<div class="t2"><span>在线人数: <em>13</em></span><span>当日注册: <em>78</em></span><span>实名认证–待处理: <em>0</em></span><span>当日充值成功: <em>14</em></span><span>充值: <b class="badge bg-r">0</b></span><span>提款: <b class="badge bg-g">0</b></span><span>提款超时(>10分): <b class="badge bg-r">14</b></span><span>风控审核: <b class="badge bg-g">0</b></span><span>风控超时(>30分): <b class="badge bg-r">6</b></span><span>预算告警: <b class="badge bg-r">0</b></span></div>
+<div class="shell">
+  <div class="side" id="side">
+    <div class="mh">菜单 ☰</div>
+    <div class="grp open" data-g="mkt">活动中心 <span class="car">▾</span></div>
+    <div class="sub" data-sub="mkt" style="display:block"><a>绑定手机号码活动</a><a>KYC认证送彩金活动</a><a>登录送彩金活动</a><a>登录送彩金活动（白名单）</a><a>充值活动</a><a>返水活动</a><a>次日返水与投注奖励活动</a><a>输返活动</a><a>新输返活动</a><a>抽奖活动</a><a>每日首充活动</a><a data-v="wheel">新用户转盘活动</a><a>新用户首充活动</a><a>新用户充值活动计划</a><a>邀请好友活动</a><a>签到活动</a><a>签到活动(白名单)</a><a>流水闯关活动</a><a>砸金蛋送彩金活动</a></div>
+    <div class="grp open" data-g="rep">数据报表 <span class="car">▾</span></div>
+    <div class="sub" data-sub="rep" style="display:block"><a>活动费用报表</a><a>单活动数据看板</a><a>参与用户明细</a><a>充值报表</a><a>提款报表</a></div>
+    <div class="grp">聊天室管理 <span class="car">▸</span></div><div class="grp">前端监控 <span class="car">▸</span></div>
+  </div>
+  <div class="main">
+    <div class="bc"><span><button class="lkb" id="navb" style="display:none;margin-right:10px">☰ 菜单</button><span id="crumb"></span></span><span class="s">搜索页面...</span></div>
+    <div class="tabs" id="vtabs"></div>
+    <div class="view" id="v-wheel"><div class="panel"><div class="itabs"><button data-v="wheel" class="on">活动配置</button><button data-v="report">活动统计</button></div>
+      <button class="btn p">返回</button>
+
+      <div class="sec"><i>!</i>基本信息配置</div>
+      <div class="f"><label class="l">活动状态</label><button class="sw on" id="st" aria-label="活动状态"><i></i></button></div>
+      <div class="f"><label class="l req">活动时间</label><span class="in" style="width:320px;display:flex;align-items:center;justify-content:space-between;color:#606266">2026-11-17 19:12:49 　～　 2099-01-01 00:00:00</span></div>
+      <div class="f"><label class="l">领取方式</label><label class="rd"><input type="radio" name="m" checked>手动领取</label><label class="rd"><input type="radio" name="m">自动发放</label></div>
+      <div class="f"><label class="l">是否需要KYC</label><label class="rd"><input type="radio" name="k">是</label><label class="rd"><input type="radio" name="k" checked>否</label></div>
+      <div class="f"><label class="l">是否需要有过充值记录</label><label class="rd"><input type="radio" name="c">是</label><label class="rd"><input type="radio" name="c" checked>否</label></div>
+
+      <div class="sec" id="packsec"><i>!</i>大礼包领取配置</div>
+      <div class="pack">
+        
+        <div id="rows"></div>
+      </div>
+      <div class="muted" style="margin:8px 0 0;line-height:1.7">Freespins 档位为固定转数，不按比例计算；价值 = 每次发放转数 × Bet Amount，从下方「活动总预算」扣减；金额区间含起始值、不含结束值；Freespins 旋转不计入累计投注，派彩不适用打码。</div>
+
+      <div class="f" style="margin-top:26px"><label class="l req">触发 KYC 的奖金阈值:</label><input class="in" style="width:208px" value="0"></div>
+      <div class="f"><label class="l">活动总预算</label><input class="in" style="width:208px" id="total" type="number" value="100000000"><span class="muted" id="bn"></span></div>
+
+      <div class="sec"><i>!</i>活动参数设定</div>
+      <div class="f"><label class="l">白名单导入</label><button class="btn p">导入文件</button><button class="btn">模板下载</button></div>
+      <div style="font-weight:700;margin:20px 0 8px;color:#303133">导入结果:</div>
+      <div class="imp">总行数: | 有效: | 无效: | 插入: | 已存在:<br>BatchId:</div>
+
+      <div class="sec"><i>!</i>转盘分组发奖配置</div>
+      <div class="f"><label class="l">分组发奖开关</label><button class="sw on" id="gs" aria-label="分组发奖开关"><i></i></button><span class="muted">关闭时所有用户都没有转盘</span></div>
+      <div class="f"><label class="l">付费转盘倒计时(秒)</label><input class="in" style="width:104px" type="number" value="7200"><label class="l" style="margin-left:14px">每日首存转天数</label><input class="in" style="width:104px" type="number" value="30"></div>
+      <div class="f"><label class="l">普通用户中奖尾号</label><span id="t0"></span></div>
+      <div class="f"><label class="l">名单1中奖尾号</label><span id="t1"></span></div>
+      <table class="g" id="grid"></table>
+      <div class="muted" style="margin:8px 0 16px">金额 0 ~ 100000，最多两位小数；不填或填 0 = 该分组没有这一转。每日首存转（赢/输）：不填则同每日首存转，填 0 = 该结果没有每日首存转</div>
+      <div class="f"><label class="l">充值转奖励打码范围</label><button class="btn">选择参与活动游戏</button><label class="l" style="margin-left:14px">免费转奖励打码范围</label><button class="btn">选择参与活动游戏</button></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn p lg hot" id="save">保存</button><button class="btn lg" id="reset">取消</button><span class="dirty" id="wdirty">有未保存的修改</span></div>
+    </div></div>
+    <div class="view" id="v-report"><div class="panel"><div class="itabs"><button data-v="wheel">活动配置</button><button data-v="report" class="on">活动统计</button></div>
+      <div class="rbx">
+      <div class="rf"><label>活动名称 <select class="in" id="fa" style="width:145px"><option value="">全部</option><option>新用户转盘活动</option></select></label><label>会员账号 <input class="in" id="fu" placeholder="请输入账号" style="width:104px"></label><label>用户类型 <select class="in" id="ft"><option value="">全部</option><option>新用户</option><option>回流用户</option></select></label><span>领取金额 <input class="in" type="number" min="0" id="f1" placeholder="请输入" aria-label="最低金额" style="width:90px"> ~ <input class="in" type="number" min="0" id="f2" placeholder="请输入" aria-label="最高金额" style="width:90px"></span>
+      <label class="nw">奖励形式 <select class="in" id="ff"><option value="">全部</option><option>彩金</option><option>Freespins</option></select></label><label class="nw" id="fpw">Freespins厂商 <select class="in" id="fp"></select></label>
+      <span><span class="req"></span>领取时间 <input class="in" type="datetime-local" step="1" id="r1" aria-label="开始时间"> 至 <input class="in" type="datetime-local" step="1" id="r2" aria-label="结束时间"></span><span><button class="btn p" id="rs">搜索</button> <button class="btn" id="rz">重置</button> <button class="btn p" id="rx">导出</button></span></div>
+      <div class="rks" id="rk"></div>
+      <div style="text-align:right;margin-bottom:8px"><i style="color:#777">领取总额：</i><span style="color:#f5222d" id="rsum">0.00</span> <button class="btn p" id="rq2">查询总计</button></div>
+      <div style="overflow-x:auto"><table class="rtb"><thead><tr><th>会员账号</th><th>用户类型</th><th>领取时间</th><th>领取金额</th><th class="w">奖励形式</th><th class="w">Freespins厂商</th><th class="w">转数 × 每转金额</th><th class="w">Payout</th><th>备注</th><th>奖励类型</th></tr></thead><tbody id="rb"></tbody></table></div>
+      <div class="rpg" id="rpg"></div></div>
+    </div></div>
+<div class="view" id="v-player"><div class="panel"><div class="phone"><div class="scr" id="scr"></div></div><button class="btn" id="again" style="display:block;margin:14px auto 0">重新弹出</button></div></div>
+  </div>
+</div>
+<div class="mask" id="mask"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><div><div style="font-size:15px;font-weight:700;color:#303133" id="dhead">编辑 Freespins</div><div class="muted" id="dtitle"></div></div><button class="btn" id="dx" aria-label="关闭">×</button></div>
+  <div class="db" id="dbody"></div>
+  <div class="df"><button class="btn lg" id="dcancel">取消</button><button class="btn p lg hot" id="dok">确认</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+/* ========== 公共 ========== */
+var DATA={
+  JILI:[
+    {id:'bl',n:'Boom Legend',c:'#2f8f5b',b:[1,2,5,10,20]},{id:'rf',n:'Royal Fishing',c:'#2d6cdf',b:[1,2,5,10]},
+    {id:'sr',n:'Super Rich',c:'#d98c1f',b:[1,2,5,10,20,50]},{id:'rx',n:'Roma X',c:'#8c4fd1',b:[2,5,10,20]},
+    {id:'ap',n:'Aztec Priestess',c:'#2a9d8f',b:[1,2,5,10,20]},{id:'gr',n:'Go Rush',c:'#d1495b',b:[1,2,5,10]},
+    {id:'gb',n:'Golden Bank',c:'#c58b00',b:[2,5,10]},{id:'sa',n:'Super Ace',c:'#6a994e',b:[1,2,5,10,20]}],
+  OMNIPLAY:[
+    {id:'o1',n:'OMNIPLAY 示例游戏 1',c:'#5b6ee1',b:[1,2,5,10]},{id:'o2',n:'OMNIPLAY 示例游戏 2',c:'#3a86a8',b:[2,5,10,20]},{id:'o3',n:'OMNIPLAY 示例游戏 3',c:'#b5651d',b:[1,5,10]}]
+};
+[['me','Money Coming Expanded Bets','#c0392b'],['sj','Super Ace Joker','#1f9d8a'],['fk','Fortune King Jackpot','#d35400'],['fc','Fortune Coins','#c99700'],['g2','Fortune Gems 2','#b5532a'],['sd','Super Ace Deluxe-0','#4f9d2f'],['ge','Golden Empire','#a8741a'],['g3','Fortune Gems 3','#2d6cdf']].forEach(function(g,i){DATA.JILI.push({id:g[0],n:g[1],c:g[2],b:i%2?[1,2,5,10]:[1,2,5,10,20]})});
+[['PRAGMATIC PLAY SLOT','pp'],['FC Gaming','fg'],['PGSLOT','pg'],['POP','po'],['PlayStar Gaming','ps']].forEach(function(p,k){DATA[p[0]]=[1,2,3].map(function(i){return {id:p[1]+i,n:p[0]+' 示例游戏 '+i,c:['#8c4fd1','#2a9d8f','#d1495b','#5b6ee1','#b5651d'][k],b:i===3?[2,5,10]:[1,2,5,10]}})});
+function fs0(o){return Object.assign({prov:'',games:[],bet:0,spins:0,days:0,budget:0,saved:0,ok:false},o||{});}
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return Math.round(Number(n||0)).toLocaleString('en-US')};
+var pct=function(a,b){return b>0?(a/b*100).toFixed(1)+'%':'—'};
+var clone=function(o){return JSON.parse(JSON.stringify(o))};
+function gameOf(prov,id){return (DATA[prov]||[]).filter(function(g){return g.id===id})[0]}
+function betsOf(f){var sel=(DATA[f.prov]||[]).filter(function(g){return f.games.indexOf(g.id)>=0});if(!sel.length)return [];return sel[0].b.filter(function(x){return sel.every(function(g){return g.b.indexOf(x)>=0})});}
+function fixBet(f){var b=betsOf(f);if(b.indexOf(f.bet)<0)f.bet=0;}
+function toast(m,bad){var t=$('toast');t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(function(){t.className='toast'},2600);}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function addDays(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+var NOW=Date.UTC(2026,11,21,11,30),TODAY='2026-12-21';
+function ts(ms){return new Date(ms).toISOString().slice(0,16).replace('T',' ')}
+
+/* ========== 发放记录（示例；配置页的已用金额与活动统计共用） ========== */
+var WHEEL='新用户转盘活动',START='2026-11-17',REC=[];
+function genRec(items){
+  var R=rng(20261117),span=Math.round((Date.parse(TODAY)-Date.parse(START))/864e5),p2=function(n){return String(n).padStart(2,'0')};
+  for(var n=0;n<150;n++){
+    var x=R(),spin=x<.45,y=R(),i=y<.3?0:y<.7?1:y<.93?2:3,t=items[i],amt=Math.floor(t.from+R()*(Math.min(t.to,t.from*4)-t.from)),fs=!spin&&t.type==='fs',bet=fs?t.fs.spins*t.fs.bet:0;
+    var date=addDays(START,n<50?span-Math.floor(R()*7):Math.floor(R()*(span-6)));
+    REC.push({id:'Player'+(100000+Math.floor(R()*899999)).toString(36)+String(1000+Math.floor(R()*8999)),ut:R()<.9?'新用户':'回流用户',key:spin?'spin':t.key,prov:fs?t.fs.prov:'',spins:fs?t.fs.spins:0,bet:bet,pay:fs?Math.round(bet*(.45+R()*1.05)*100)/100:0,
+      bonus:fs?0:spin?(R()<.75?7.89:178.9):Math.round(Math.min(amt*t.ratio/100,t.cap)*100)/100,time:date+' '+p2(Math.floor(R()*(date===TODAY?11:24)))+':'+p2(Math.floor(R()*60))+':'+p2(Math.floor(R()*60))});
+  }
+  REC.sort(function(a,b){return a.time<b.time?1:-1});
+}
+function usedOf(key){return REC.reduce(function(s,r){return s+(r.key===key?r.bet+r.bonus:0)},0)}
+function wheelUsed(){return REC.reduce(function(s,r){return s+r.bet+r.bonus},0)}
+
+/* ========== 配置（草稿 / 已保存） ========== */
+var D={wheel:{on:true,auto:false,kyc:false,dep:false,total:100000000,items:[
+  {key:'t1',from:10,to:200,type:'bonus',ratio:3,cap:15,base:true,bonus:true,mult:2,fs:fs0()},
+  {key:'t2',from:200,to:1000,type:'fs',ratio:3,cap:20,base:true,bonus:true,mult:2,fs:fs0({ok:true,prov:'JILI',games:['sa','bl'],bet:5,spins:20,days:29})},
+  {key:'t3',from:1000,to:50000,type:'fs',ratio:3,cap:30,base:true,bonus:true,mult:2,fs:fs0({ok:true,prov:'OMNIPLAY',games:['o1','o2'],bet:10,spins:30,days:15})},
+  {key:'t4',from:50000,to:990000,type:'bonus',ratio:10,cap:500,base:true,bonus:false,mult:1.5,fs:fs0()}]}};
+genRec(D.wheel.items);
+var V=clone(D),seq=5;
+
+
+function remain(){return V.wheel.total-wheelUsed()}
+/* 单份奖励金额不可超过活动总预算：彩金取上限金额，Freespins 取 转数 × Bet Amount */
+function overMsg(t){var T=D.wheel.total,fs=t.type==='fs',v=fs?t.fs.bet*t.fs.spins:+t.cap;
+  return v>T?(fs?'Freespins 价值':'上限金额')+' ₱'+fmt(v)+' 超过活动总预算 ₱'+fmt(T):''}
+function showOver(){document.querySelectorAll('#rows [data-ov]').forEach(function(x){var t=D.wheel.items[+x.dataset.ov];x.textContent=t?overMsg(t):''})}
+function showGrid(){var n=0;$('grid').querySelectorAll('input').forEach(function(x){var o=+x.value>D.wheel.total;x.classList.toggle('over',o);if(o)n++});return n}
+$('grid').addEventListener('input',showGrid);
+function dirty(){showOver();showGrid();[['wheel','wdirty']].forEach(function(x){
+  var strip=function(o){return JSON.stringify(o,function(k,v){return k==='err'?undefined:v})};
+  $(x[1]).classList.toggle('on',strip(D[x[0]])!==strip(V[x[0]]))})}
+
+function summary(f){return f.prov+' · '+(f.games.length===1?gameOf(f.prov,f.games[0]).n:f.games.length+' 款游戏')+' · ₱'+f.bet+' × '+f.spins+' 转 · '+f.days+' 天';}
+function fsCell(t,i){var f=t.fs;
+  if(!f.ok)return '<div class="line"><span class="empty">未配置 Freespins</span><button class="btn-p hot" data-a="edit" data-i="'+i+'">去配置 ›</button></div><div class="'+(t.err?'errt':'muted')+'">请先配置厂商、游戏、Bet Amount、转数与有效期；未配置无法保存。</div>';
+  return '<div class="line"><span class="chip">'+summary(f)+'</span><span class="muted">价值 ₱'+fmt(f.bet*f.spins)+'</span><button class="btn-o hot" data-a="edit" data-i="'+i+'">编辑 Freespins ›</button></div>'+
+  '<div class="use">已发放价值 ₱'+fmt(usedOf(t.key))+'<button class="lkb" data-a="rep" data-i="'+i+'">看统计 ›</button></div>';
+}
+function seg(t,i){var x=t.type==='fs';return '<div class="seg"><button data-a="type" data-i="'+i+'" data-v="bonus" class="'+(x?'':'on')+'">彩金</button><button data-a="type" data-i="'+i+'" data-v="fs" class="'+(x?'on':'hot')+'">Freespins</button></div>'}
+function num(i,k,v,w,s){return '<input class="in" type="number" min="0" '+(s?'step="'+s+'" ':'')+'style="width:'+w+'px" data-i="'+i+'" data-k="'+k+'" value="'+v+'">'}
+function bonusLine(t,i){
+  return '<div class="line">奖金比例 <input class="in" type="number" step="0.1" style="width:70px" data-i="'+i+'" data-k="ratio" value="'+t.ratio+'">%'+
+  '<span style="margin-left:4px">上限金额</span><input class="in" type="number" style="width:80px" data-i="'+i+'" data-k="cap" value="'+t.cap+'">'+
+  '<span style="margin-left:4px">奖金所需流水</span>'+
+  '<label class="ck"><input type="checkbox" data-i="'+i+'" data-k="base" '+(t.base?'checked':'')+'>本金</label>'+
+  '<label class="ck"><input type="checkbox" data-i="'+i+'" data-k="bonus" '+(t.bonus?'checked':'')+'>奖金</label>'+
+  '<input class="in" type="number" step="0.1" style="width:70px" data-i="'+i+'" data-k="mult" value="'+t.mult+'">倍</div>';
+}
+function budgetTip(){var w=wheelUsed(),l=D.wheel.total-w;return ' 彩金与 Freespins 共用；已用 ₱'+fmt(w)+'，'+(l<0?'总预算低于已用金额，无法保存':'剩余 ₱'+fmt(l)+'，用完即停')}
+function renderWheel(){var T=D.wheel.items;
+  $('rows').innerHTML=T.map(function(t,i){var x=t.type==='fs';
+    return '<div class="tr'+(t.err&&x&&!t.fs.ok?' bad':'')+'"><div class="rg">'+num(i,'from',t.from,96)+'<span>—</span>'+num(i,'to',t.to,96)+'</div>'+seg(t,i)+'<div class="cfg">'+(x?fsCell(t,i):bonusLine(t,i))+'<div class="errt" data-ov="'+i+'"></div></div>'+
+    '<div class="ops"><button class="round r" data-a="del" data-i="'+i+'" '+(T.length<2?'disabled':'')+' aria-label="删除档位">−</button><button class="round b" data-a="add" data-i="'+i+'" aria-label="在下方新增档位">+</button></div></div>'}).join('');
+  $('bn').textContent=budgetTip('wheel');dirty();}
+var RENDER={wheel:renderWheel};
+[['wheel','rows']].forEach(function(z){var m=z[0],el=$(z[1]);
+  el.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var i=+b.dataset.i,a=b.dataset.a,T=D[m].items,t=T[i];
+    if(a==='type'){t.type=b.dataset.v;t.err=false}
+    else if(a==='on')t.on=!t.on;
+    else if(a==='edit'){openCfg(m,i);return}
+    else if(a==='rep'){showReport();return}
+    else if(a==='del'){if(usedOf(t.key)>0&&!b.dataset.sure){b.dataset.sure=1;toast('该档位已有发放记录，删除后停止发放、历史仍保留在活动统计。再点一次确认删除',true);return}T.splice(i,1)}
+    else if(a==='add'){
+      var nx=T[i+1],fr=t.to,to;
+      if(!nx)to=t.to*2;else if(nx.from>t.to)to=nx.from;
+      else{var mid=Math.round((+t.from + +t.to)/2);if(!(mid>t.from&&mid<t.to)){toast('当前区间太小，无法再拆分',true);return}fr=mid;to=t.to;t.to=mid;toast('与下一档之间没有空隙，已将当前区间一分为二')}
+      T.splice(i+1,0,{key:'t'+(seq++),from:fr,to:to,type:'bonus',ratio:3,cap:15,base:true,bonus:true,mult:2,fs:fs0()})}
+    RENDER[m]();});
+  el.addEventListener('input',function(e){var x=e.target,k=x.dataset.k;if(!k)return;D[m].items[+x.dataset.i][k]=x.type==='checkbox'?x.checked:(x.value===''?'':Number(x.value));dirty();});
+});
+function check(m){var c=D[m],T=c.items,s=0,bad=function(x){toast(x,true);return false};
+  for(var i=0;i<T.length;i++){var t=T[i],L=m==='wheel'?'档位 '+(i+1):'任务「'+t.n+'」';
+    if(m==='wheel'){
+      if(t.from===''||t.to===''||t.from>=t.to)return bad(L+'：金额区间无效（起始必须小于结束）');
+      if(i&&t.from<T[i-1].to)return bad(L+' 与上一档金额区间重叠');
+      if(t.type==='bonus'&&(t.ratio===''||t.cap===''||t.mult===''))return bad(L+'：请填写完整的彩金比例、上限和流水倍数');
+    }else{if(!t.on)continue;
+      if(t.thr!==null&&!(t.thr>0))return bad(L+'：请填写达成条件');
+      if((t.type==='bonus'||t.fb)&&(t.min===''||t.max===''||t.mult===''||t.min<=0||t.min>t.max))return bad(L+'：彩金范围或打码倍数无效');}
+    if(m==='wheel'&&!(t.type==='fs'&&!t.fs.ok)&&c.total>0&&overMsg(t))return bad(L+'：'+overMsg(t));
+    if(t.type==='fs'){if(!t.fs.ok){t.err=true;RENDER[m]();return bad(L+'：已选择 Freespins 但尚未配置，请点击「去配置」')}s+=t.fs.budget}}
+
+  if(!(c.total>0))return bad('请填写活动总预算');
+  if(showGrid()){var gx=$('grid').querySelector('.over');gx.scrollIntoView({block:'center'});return bad(gx.closest('tr').cells[0].textContent+'「'+$('grid').rows[0].cells[gx.closest('td').cellIndex].textContent+'」₱'+fmt(gx.value)+' 超过活动总预算 ₱'+fmt(c.total))}
+  if(m==='wheel'&&c.total<wheelUsed())return bad('活动总预算不能低于已用金额 ₱'+fmt(wheelUsed()));
+
+  return true}
+function save(m){if(!check(m))return;D[m].items.forEach(function(t){t.err=false;});V[m]=clone(D[m]);RENDER[m]();toast('保存成功')}
+var rad=function(n){return document.querySelectorAll('input[name='+n+']')};
+function fillForm(){var w=D.wheel;$('st').classList.toggle('on',w.on);rad('m')[w.auto?1:0].checked=true;rad('k')[w.kyc?0:1].checked=true;rad('c')[w.dep?0:1].checked=true;$('total').value=w.total;}
+$('st').onclick=function(){D.wheel.on=this.classList.toggle('on');dirty()};
+$('gs').onclick=function(){this.classList.toggle('on')};
+[['m','auto',1],['k','kyc',0],['c','dep',0]].forEach(function(x){rad(x[0]).forEach(function(r){r.onchange=function(){D.wheel[x[1]]=rad(x[0])[x[2]].checked;dirty()}})});
+$('total').oninput=function(){D.wheel.total=+this.value;$('bn').textContent=budgetTip('wheel');dirty()};
+$('save').onclick=function(){save('wheel')};
+function cancel(m){D[m]=clone(V[m]);fillForm();RENDER[m]();toast('已恢复到上次保存的配置')}
+$('reset').onclick=function(){cancel('wheel')};
+
+/* ========== Freespins 配置抽屉（两个活动共用） ========== */
+var CT=null,CF=null,CM='',CE=false,backup='',ui={open:null,q:''};
+function renderProv(){
+  var f=CF,o=ui.open==='prov';
+  $('s_prov').innerHTML='<div class="box'+(o?' open':'')+(f.prov?'':' hot')+'" data-s="prov-box">'+(f.prov?'<span>'+f.prov+'</span>':'<span class="ph">请选择</span>')+'<i class="ar">⌄</i></div>'+
+   (o?'<div class="list">'+Object.keys(DATA).map(function(p){return '<div class="it'+(f.prov===p?' on':'')+'" data-s="prov" data-v="'+p+'">'+p+'</div>'}).join('')+'</div>':'');
+}
+function glistHtml(){
+  var f=CF,q=ui.q.toLowerCase();
+  var items=(DATA[f.prov]||[]).filter(function(g){return !q||g.n.toLowerCase().indexOf(q)>=0});
+  if(!items.length)return '<div class="it none">无匹配游戏</div>';
+  return items.map(function(g){var on=f.games.indexOf(g.id)>=0;return '<div class="it'+(on?' on':'')+'" data-s="game" data-v="'+g.id+'"><span class="gi" style="background:'+g.c+'">'+g.n.charAt(0)+'</span>'+g.n+'</div>'}).join('');
+}
+function renderGames(){
+  var f=CF,o=ui.open==='games',dis=!f.prov;
+  var tags=f.games.map(function(id){var g=gameOf(f.prov,id);return '<span class="tag">'+g.n+'<b data-s="rm" data-v="'+id+'">×</b></span>'}).join('');
+  $('s_games').innerHTML='<div class="box'+(o?' open':'')+(dis?' dis':'')+(!dis&&!f.games.length?' hot':'')+'" data-s="games-box">'+tags+
+   (o?'<input class="gq" id="gq" value="'+ui.q.replace(/"/g,'')+'" autocomplete="off">':(f.games.length?'':'<span class="ph">'+(dis?'请先选择厂商':'请选择游戏')+'</span>'))+'<i class="ar">⌄</i></div>'+
+   (o?'<div class="list" id="glist">'+glistHtml()+'</div>':'');
+  $('gh').textContent='已选 '+f.games.length+' 款 · 玩家弹框只显示一款，取第一个选中的游戏';
+  if(o){var q=$('gq');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+}
+function renderBet(){
+  var f=CF,bets=betsOf(f),o=ui.open==='bet',dis=!f.games.length;
+  $('s_bet').innerHTML='<div class="box'+(o?' open':'')+(dis?' dis':'')+(!dis&&!f.bet?' hot':'')+'" data-s="bet-box">'+(f.bet?'<span>'+f.bet+'</span>':'<span class="ph">'+(dis?'请先选择游戏':'请选择')+'</span>')+'<i class="ar">⌄</i></div>'+
+   (o?'<div class="list">'+(bets.length?bets.map(function(b){return '<div class="it'+(f.bet===b?' on':'')+'" data-s="bet" data-v="'+b+'">'+b+'</div>'}).join(''):'<div class="it none">所选游戏暂无共同支持的金额</div>')+'</div>':'');
+  $('bh').innerHTML=(f.games.length&&!bets.length)?'<div class="err">所选游戏暂无共同支持的 Freespins Bet Amount，请调整游戏选择（无交集时不可保存）</div>':'';
+}
+function calc(){
+  var f=CF,c=f.bet*f.spins;
+  $('calc').innerHTML=c>0?'单份价值：₱'+f.bet+' × '+f.spins+' 转 = <b>₱'+fmt(c)+'</b>　'+(CM==='wheel'?'活动总预算剩余':'任务预算剩余')+'可发放：约 <b>'+fmt(Math.max(0,Math.floor((CM==='wheel'?remain():f.budget-usedOf(CT.key))/c)))+'</b> 份':'填写 Bet Amount 与转数后，这里显示单份价值与可发放份数';
+}
+function errs(){var f=CF,e={},egg=CM==='egg',v=f.bet*f.spins;
+  if(CT.type==='fs'){
+    if(!egg);else if(!f.budget)e.budget='请填写任务预算';
+    else if(f.saved&&f.budget<f.saved)e.budget='预算已保存为 ₱'+fmt(f.saved)+'，只能调增，不可调减';
+    else if(v&&f.budget<v)e.budget='预算至少要够发放 1 份（₱'+fmt(v)+'）';
+    if(!f.prov)e.prov='请选择厂商';if(!f.games.length)e.games='请选择关联游戏';
+    if(!f.bet)e.bet='请选择 Bet Amount';if(f.spins<1)e.spins='请填写正整数';if(f.days<1||f.days>29)e.days='请填写 1–29 的正整数'}
+  if(egg){if(CT.thr!==null&&!(CT.thr>0))e.thr='请填写达成条件';
+    if(CT.type==='bonus'||CT.fb){if(!(CT.min>0)||!(CT.max>=CT.min))e.bonus='请填写有效的金额范围（起始不大于结束）';else if(CT.mult===''||CT.mult<0)e.bonus='请填写打码倍数'}
+    if(!(CT.show[0]>0&&CT.show[1]>0))e.show='请填写另外两个蛋的展示数值'}
+  if(!e.spins&&x0(v))e.spins=x0(v);
+  return e}
+function x0(v){return CT.type==='fs'&&v>D.wheel.total?'单份价值 ₱'+fmt(v)+' 超过活动总预算 ₱'+fmt(D.wheel.total):''}
+function showErrs(){var e=CE?errs():{},o=x0(CF.bet*CF.spins);if(o)e.spins=o;$('dbody').querySelectorAll('[data-e]').forEach(function(x){var m=e[x.dataset.e];x.textContent=m||'';x.closest('.fr').classList.toggle('bad',!!m)});return Object.keys(e).length}
+function fr(l,k,body,hint,req){return '<div class="fr"><label class="'+(req===false?'':'req')+'">'+l+'</label><div class="fc"><div class="row1">'+body+(hint?'<span class="hint">'+hint+'</span>':'')+'</div><div class="err" data-e="'+k+'"></div></div></div>'}
+function nin(k,v,w,a){return '<input class="fin" style="width:'+w+'px" type="number" min="0" '+a+'="'+k+'" value="'+(v||'')+'">'}
+function renderDrawer(){
+  var f=CF,egg=CM==='egg',i=D[CM].items.indexOf(CT),x=CT.type==='fs',h='';
+  $('dhead').textContent=egg?'编辑任务':'编辑 Freespins';
+  $('dtitle').textContent=egg?'砸金蛋 · '+CT.n:'大礼包 · 档位 '+(i+1)+' · 金额区间 '+fmt(CT.from)+' — '+fmt(CT.to);
+  if(egg){
+    if(CT.thr!==null)h+=fr('达成条件','thr','<span>'+CT.c+'</span>'+nin('thr',CT.thr,120,'data-b'));
+    h+='<div class="fr"><label>奖励类型</label><div class="fc"><div class="rts"><button class="rt'+(x?' on':'')+'" data-rt="fs">🎰 Freespin</button><button class="rt'+(x?'':' on')+'" data-rt="bonus">🪙 彩金（Bonus）</button><button class="rt" disabled>🎫 优惠券 · 待接入</button></div><div class="hint">优先使用 Freespins；Freespins 预算用完后，如配置了彩金则发放彩金；优惠券待接入</div></div></div>'}
+  if(x){
+    h+=(egg?fr('任务预算（₱）','budget',nin('budget',f.budget,130,'data-n'),'从奖励预算池划拨，按「转数 × 每转金额」扣减，发完即停 · '+(f.saved?'已保存 ₱'+fmt(f.saved)+'，仅可调增':'保存后仅可调增，不可调减')):'')+
+    fr('厂商（单选）','prov','<div class="sel" style="width:220px" id="s_prov"></div>','先选厂商，再选该厂商下的游戏')+
+    '<div class="fr"><label class="req">关联游戏（多选）</label><div class="fc"><div class="sel wide" id="s_games"></div><div class="hint" id="gh"></div><div class="err" data-e="games"></div></div></div>'+
+    fr('Bet Amount（₱）','bet','<div class="sel" style="width:160px" id="s_bet"></div>','系统按已选 GameID 实时查询厂商支持金额；多选游戏时仅展示所有游戏的交集')+'<div id="bh" style="margin:0 0 0 154px"></div>'+
+    fr('每次发放转数','spins',nin('spins',f.spins,120,'data-n'),'固定转数 · 仅支持正整数')+
+    fr('有效期（天）','days',nin('days',f.days,120,'data-n'),'自用户成功领取时算 · 正整数，最多不超过 29 天')+
+    '<div class="calc" id="calc" style="margin:0 0 20px 154px;width:auto"></div>'}
+  if(egg){
+    if(x)h+='<div class="fr"><label>彩金兜底</label><div class="fc"><div class="row1" style="min-height:32px"><button class="sw'+(CT.fb?' on':'')+'" data-fb="1" aria-label="彩金兜底"><i></i></button><span class="hint">开启后，任务预算用完时改发彩金；关闭则停止发放</span></div></div></div>';
+    if(!x||CT.fb)h+=fr(x?'兜底彩金（₱）':'彩金金额（₱）','bonus',nin('min',CT.min,90,'data-b')+'<span>—</span>'+nin('max',CT.max,90,'data-b')+'<span>打码</span>'+nin('mult',CT.mult,70,'data-b')+'<span>倍</span>','');
+    h+=fr('展示金额（另两蛋揭晓）','show',nin('s0',CT.show[0],90,'data-b')+nin('s1',CT.show[1],90,'data-b'),x?'仅展示、不发放；Freespin 按转数填写':'仅展示、不发放；彩金按 ₱ 填写')}
+  $('dbody').innerHTML=h;
+  if(x){renderProv();renderGames();renderBet();calc()}
+  showErrs();
+}
+function openCfg(m,i){CM=m;CT=D[m].items[i];CT.err=false;CF=CT.fs;CE=false;backup=JSON.stringify(CT);ui={open:null,q:''};renderDrawer();$('dbody').scrollTop=0;$('mask').className='mask show';$('drawer').className='drawer show';}
+function closeCfg(rev){if(!CT)return;if(rev)Object.assign(CT,JSON.parse(backup));$('mask').className='mask';$('drawer').className='drawer';CT=CF=null;RENDER[CM]();}
+function setOpen(k){ui.open=(ui.open===k)?null:k;ui.q='';renderProv();renderGames();renderBet();}
+$('dbody').addEventListener('click',function(e){
+  var el=e.target.closest('[data-s]');var f=CF;
+  if(!el){return;}
+  var s=el.dataset.s;
+  if(s==='prov-box'){setOpen('prov');}
+  else if(s==='prov'){if(f.prov!==el.dataset.v){f.prov=el.dataset.v;f.games=[];f.bet=0;}ui.open=null;renderProv();renderGames();renderBet();calc();}
+  else if(s==='games-box'){if(!f.prov){toast('请先选择厂商',true);return;}if(ui.open!=='games')setOpen('games');}
+  else if(s==='game'){var id=el.dataset.v,ix=f.games.indexOf(id);if(ix>=0)f.games.splice(ix,1);else f.games.push(id);fixBet(f);renderGames();renderBet();calc();}
+  else if(s==='rm'){var i2=f.games.indexOf(el.dataset.v);f.games.splice(i2,1);fixBet(f);renderGames();renderBet();calc();}
+  else if(s==='bet-box'){if(!f.games.length){toast('请先选择游戏',true);return;}setOpen('bet');}
+  else if(s==='bet'){f.bet=+el.dataset.v;ui.open=null;renderBet();calc();}
+});
+document.addEventListener('click',function(e){
+  if(!CT||!ui.open)return;
+  if(!document.body.contains(e.target))return;
+  if(!e.target.closest('.sel')){ui.open=null;renderProv();renderGames();renderBet();}
+});
+$('dbody').addEventListener('input',function(e){
+  var el=e.target;
+  if(el.id==='gq'){ui.q=el.value;$('glist').innerHTML=glistHtml();return;}
+  if(el.dataset.n){CF[el.dataset.n]=Math.max(0,Math.floor(Number(el.value)))||0;calc();}
+});
+$('dbody').addEventListener('change',function(e){
+  var el=e.target;if(el.dataset.n==='days'){var v=CF.days;if(v>29){CF.days=29;el.value=29;toast('有效期最多 29 天，已调整为 29',true);}calc();}
+});
+$('dbody').addEventListener('click',function(e){if(!CT)return;var b=e.target.closest('[data-rt],[data-fb]');
+  if(b&&!b.disabled){if(b.dataset.fb)CT.fb=!CT.fb;else{CT.type=b.dataset.rt;CE=false}ui.open=null;renderDrawer()}else showErrs()});
+$('dbody').addEventListener('input',function(e){var x=e.target,k=x.dataset.b;if(k){var v=x.value===''?'':Number(x.value);if(k==='s0')CT.show[0]=v;else if(k==='s1')CT.show[1]=v;else CT[k]=v}showErrs()});
+$('dok').onclick=function(){CE=true;
+  if(showErrs()){var b=$('dbody').querySelector('.fr.bad');if(b)b.scrollIntoView({block:'center'});toast('请先修正标红的项目',true);return}
+  if(CT.type==='fs')CF.ok=true;closeCfg(false);toast('已确认，点页面底部「保存」后生效')};
+$('dcancel').onclick=$('dx').onclick=$('mask').onclick=function(){closeCfg(true)};
+
+/* ========== 活动统计 ========== */
+var Q={},PG=1,PS=10,FID=['fa','fu','ft','f1','f2','ff','fp','r1','r2'];
+function n2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function tot(L,k){return L.reduce(function(s,r){return s+r[k]},0)}
+/* 领取金额：彩金为实际金额，Freespins 为 转数 × 每转金额 */
+function amt(r){return r.bonus+r.bet}
+function totAmt(L){return L.reduce(function(s,r){return s+amt(r)},0)}
+function people(L){var m={};L.forEach(function(r){m[r.id]=1});return Object.keys(m).length}
+function note(r){return 'You have received the spin wheel reward: '+(r.bet?r.spins+' Free Spins':'₱'+r.bonus)}
+function rowsNow(){return REC.filter(function(r){var fs=r.bet>0;
+  return (!Q.fu||r.id.toLowerCase().indexOf(Q.fu.toLowerCase())>=0)&&(!Q.ft||r.ut===Q.ft)&&(Q.f1===''||amt(r)>=+Q.f1)&&(Q.f2===''||amt(r)<=+Q.f2)&&(!Q.ff||(Q.ff==='Freespins')===fs)&&(!Q.fp||r.prov===Q.fp)&&r.time>=Q.r1.replace('T',' ')&&r.time<=Q.r2.replace('T',' ')})}
+/* 仅当奖励形式为 Freespins 时显示厂商；隐藏时清空，避免带着看不见的条件查询 */
+function syncProv(){var on=$('ff').value==='Freespins';$('fpw').style.display=on?'':'none';if(!on)$('fp').value=''}
+$('ff').onchange=syncProv;
+function resetF(){FID.forEach(function(k){$(k).value=''});$('fa').value=WHEEL;$('r1').value=addDays(TODAY,-6)+'T00:00:00';$('r2').value=TODAY+'T23:59:59';syncProv()}
+function full(v){return v.length===16?v+':00':v}
+function search(){var a=full($('r1').value),b=full($('r2').value);
+  if(!a||!b){toast('请选择领取时间',true);return}if(a>b){toast('开始时间不能晚于结束时间',true);return}
+  if($('f1').value!==''&&$('f2').value!==''&&+$('f1').value>+$('f2').value){toast('最低金额不能大于最高金额',true);return}
+  FID.forEach(function(k){Q[k]=$(k).value.trim()});Q.r1=a;Q.r2=b;PG=1;$('rsum').textContent='0.00';renderReport()}
+function renderReport(){
+  var L=rowsNow(),H=L.filter(function(r){return r.ut==='回流用户'}),on=!!Q.fa;
+  $('rk').innerHTML=[['领取人数',fmt(people(L))],['领取金额合计',n2(totAmt(L))],['其中回流用户人数',fmt(people(H))],['其中回流用户金额',n2(totAmt(H))],['Freespins 价值金额',n2(tot(L,'bet')),1],['Freespins Payout',n2(tot(L,'pay')),1]].map(function(k){return '<div class="rk'+(k[2]?' nw':'')+'"><span>'+k[0]+'</span><b>'+(on?k[1]:'——')+'</b></div>'}).join('')+(on?'':'<span class="muted" style="align-self:center">选择活动后显示汇总</span>');
+  var n=Math.max(1,Math.ceil(L.length/PS));PG=Math.max(1,Math.min(n,PG));
+  $('rb').innerHTML=L.slice((PG-1)*PS,PG*PS).map(function(r){var f=r.bet>0;return '<tr><td>'+r.id+'</td><td>'+r.ut+'</td><td>'+r.time+'</td><td>'+n2(amt(r))+'</td><td>'+(f?'Freespins':'彩金')+'</td><td>'+(r.prov||'—')+'</td><td>'+(f?r.spins+' × ₱'+n2(r.bet/r.spins):'—')+'</td><td>'+(f?n2(r.pay):'—')+'</td><td>'+note(r)+'</td><td>newUserSpin</td></tr>'}).join('')||'<tr><td colspan="10" style="padding:44px;color:#777">暂无数据</td></tr>';
+  var h='',i;for(i=1;i<=n;i++)if(i===1||i===n||Math.abs(i-PG)<3)h+='<button data-p="'+i+'" class="'+(i===PG?'on':'')+'">'+i+'</button>';else if(Math.abs(i-PG)===3)h+=' … ';
+  $('rpg').innerHTML='<span>共 '+L.length+' 条</span><select class="in" id="rps" aria-label="每页条数">'+[10,20,50].map(function(x){return '<option value="'+x+'"'+(x===PS?' selected':'')+'>'+x+'条/页</option>'}).join('')+'</select><span><button data-p="'+(PG-1)+'" aria-label="上一页"'+(PG===1?' disabled':'')+'>‹</button>'+h+'<button data-p="'+(PG+1)+'" aria-label="下一页"'+(PG===n?' disabled':'')+'>›</button></span><label>前往 <input class="in" type="number" min="1" id="rgo" value="'+PG+'" style="width:52px"> 页</label>';
+}
+$('rs').onclick=search;$('rz').onclick=function(){resetF();search()};
+$('rq2').onclick=function(){$('rsum').textContent=n2(totAmt(rowsNow()))};
+$('rpg').onclick=function(e){var b=e.target.closest('button');if(b&&!b.disabled){PG=+b.dataset.p;renderReport()}};
+$('rpg').onchange=function(e){if(e.target.id==='rps'){PS=+e.target.value;PG=1}else PG=Math.floor(+e.target.value)||1;renderReport()};
+$('rx').onclick=function(){var L=rowsNow();if(!L.length){toast('当前条件下无数据可导出',true);return}
+  var R=[['会员账号','用户类型','领取时间','领取金额','奖励形式','Freespins厂商','Freespins转数','每转金额','Freespins Payout','备注','奖励类型']];
+  L.forEach(function(r){var f=r.bet>0;R.push([r.id,r.ut,r.time,amt(r).toFixed(2),f?'Freespins':'彩金',r.prov,f?r.spins:'',f?r.bet/r.spins:'',f?r.pay.toFixed(2):'',note(r),'newUserSpin'])});
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(function(x){return x.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='新用户转盘活动统计.csv';document.body.appendChild(a);a.click();a.remove();toast('已导出 '+L.length+' 条')};
+$('fp').innerHTML='<option value="">全部</option>'+Object.keys(DATA).map(function(p){return '<option>'+p+'</option>'}).join('');
+function showReport(){resetF();$('ff').value='Freespins';syncProv();$('r1').value=START+'T00:00:00';search();go('report')}
+resetF();search();
+
+/* ========== 玩家端弹框 ========== */
+var PD=null,PN=0;
+function money(n){return '₱'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function showPopup(){clearInterval(PD);PN=3;
+  var t=V.wheel.items.filter(function(x){return x.type==='fs'&&x.fs.ok})[0];$('again').style.visibility='hidden';
+  if(!t){$('scr').innerHTML='<div class="gp">后台还没有配置 Freespins 档位</div>';return}
+  var f=t.fs,g=gameOf(f.prov,f.games[0]);
+  $('scr').innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="mb"><h4>You got free spins!</h4><em class="big">'+f.spins+' FREE SPINS</em><div class="gm on"><span class="gi" style="background:'+g.c+'">'+g.n.charAt(0)+'</span><span>'+g.n+'<small>'+money(f.bet)+' / spin</small></span><b>'+money(f.bet*f.spins)+'</b></div><p>Valid till: '+ts(NOW+f.days*864e5)+'</p><button class="pb" id="play">PLAY (3s)</button></div></div>';
+  var enter=function(){clearInterval(PD);$('scr').innerHTML='<div class="gp">'+g.n+'<small>进入厂商游戏页，直接使用 Freespins</small></div>';$('again').style.visibility='visible'};
+  $('play').onclick=enter;
+  PD=setInterval(function(){if(--PN<=0)enter();else $('play').textContent='PLAY ('+PN+'s)'},1000)}
+$('again').onclick=showPopup;
+
+/* ========== 导航 ========== */
+var VS=[['wheel','新用户转盘活动','活动中心'],['report','新用户转盘活动','活动中心'],['player','玩家端弹框','新用户转盘活动']],view='';
+function clock(){$('clock').textContent=ts(NOW)+':00'}
+function go(v,top){var x=VS.filter(function(a){return a[0]===v})[0]||VS[0];v=x[0];if(CT)closeCfg(true);view=v;
+  var pl=v==='player';VS.forEach(function(a){$('v-'+a[0]).classList.toggle('on',a[0]===v)});clearInterval(PD);
+  document.body.classList.toggle('pv',pl);document.querySelector('.shell').classList.remove('nav');
+  document.querySelectorAll('#guide .gs').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});$('gd').textContent=GD[v];
+  $('crumb').textContent='位置 › '+x[2]+' › '+x[1];
+  $('vtabs').innerHTML=VS.slice(0,1).map(function(a){return '<button class="tab on'+'" data-v="'+a[0]+'">'+a[1]+'</button>'}).join('');
+  document.querySelectorAll('#side a').forEach(function(a){a.classList.toggle('cur',a.dataset.v===(v==='report'?'wheel':v))});
+  if(v==='report')renderReport();else if(pl)showPopup();else RENDER[v]();
+  if(location.hash!=='#'+v)try{location.hash=v}catch(e){}
+  window.scrollTo(0,0);if(v==='wheel'&&!top)window.scrollTo(0,$('packsec').getBoundingClientRect().top-$('guide').offsetHeight-8)}
+var GD={wheel:'把某一档的奖励从「彩金」切到「Freespins」，点「去配置」填写，最后点页面底部「保存」。',player:'玩家领取大礼包 Freespins 后弹出。只能点 PLAY，不点则 3 秒后自动进入游戏。',report:'蓝底为新增内容，其余和现有页面一致。当前为示例数据。'};
+$('guide').onclick=function(e){var b=e.target.closest('.gs');if(b)go(b.dataset.v)};
+document.querySelectorAll('.itabs button').forEach(function(b){b.onclick=function(){go(b.dataset.v,true)}});
+$('navb').onclick=function(){document.querySelector('.shell').classList.toggle('nav')};
+document.querySelectorAll('.view>.panel>.btn.p').forEach(function(b){if(b.textContent==='返回')b.onclick=function(){toast('原型示意：返回活动列表')}});
+$('vtabs').onclick=function(e){var b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
+$('side').onclick=function(e){var g=e.target.closest('.grp');
+  if(g){var s=g.dataset.g&&$('side').querySelector('[data-sub="'+g.dataset.g+'"]');if(!s){toast('原型示意：该菜单页面未制作');return}var o=s.style.display==='block';s.style.display=o?'none':'block';g.querySelector('.car').textContent=o?'▸':'▾';return}
+  var a=e.target.closest('a');if(!a)return;if(a.dataset.v)go(a.dataset.v);else toast('原型示意：该菜单页面未制作')};
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(h&&h!==view)go(h)});
+$('hotToggle').onclick=function(){var off=document.body.classList.toggle('nohot');this.textContent=off?'○ 显示红点':'● 隐藏红点'};
+function digits(el,on){var h='';for(var d=0;d<10;d++)h+='<label class="ck" style="margin-right:20px"><input type="checkbox" '+(on.indexOf(d)>=0?'checked':'')+'>'+d+'</label>';$(el).innerHTML=h;}
+digits('t0',[1,2,3,4,5,6,7,8,9]);digits('t1',[8]);
+var cols=['分组','注册免费转','首充付费转','首提后免费转','二提后充值转(赢)','二提后充值转(输)','每日首存转','每日首存转（赢）','每日首存转（输）'];
+var rows=[['普通用户 – 中尾号',7.89,178.9,27.89,37.89,47.89,0],['普通用户 – 不中尾号',0,7.89,0,0,0,0],['名单 1 – 中尾号',7.89,78.9,7.89,7.89,7.89,0],['名单 1 – 不中尾号',3,7.89,7.89,1.23,7.89,0],['名单 2',7.89,78.9,78.9,7.89,78.9,0],['名单 3',78.9,78.9,78.9,7.89,78.9,0],['名单 4',789,789,789,78.9,789,0],['名单 5',789,789,789,789,789,0],['名单 6',789,789,789,789,789,789],['名单 7',789,789,789,7890,7890,789],['名单 8',7890,7890,789,789,789,789],['名单 9',7890,7890,789,7890,7890,789]];
+var g='<tr>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>';
+rows.forEach(function(r){g+='<tr><td class="n">'+r[0]+'</td>'+r.slice(1).map(function(v){return '<td><input class="in" value="'+v+'"></td>'}).join('')+'<td><input class="in" placeholder="不填则同每日首存转"></td><td><input class="in" placeholder="不填则同每日首存转"></td></tr>'});
+$('grid').innerHTML=g;
+fillForm();clock();go(location.hash.slice(1)||'wheel');
+})();
+</script>
+</body>
+</html>
